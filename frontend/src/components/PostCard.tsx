@@ -1,5 +1,16 @@
-﻿import { type PostResponse, useUpdateLike } from '#/queries/postQueries.ts'
-import { useEffect, useRef, useState } from 'react'
+﻿import {
+    type PostResponse,
+    useRecordPostWatch,
+    useUpdateLike,
+} from '#/queries/postQueries.ts'
+import {
+    type SyntheticEvent,
+    useContext,
+    useEffect,
+    useRef,
+    useState,
+} from 'react'
+import { AuthContext } from '#/contexts/authContext.tsx'
 import { ConvertDateTimeToReadable } from '#/utils/generalUtils.ts'
 import {
     ChevronLeft,
@@ -10,36 +21,78 @@ import {
 } from 'lucide-react'
 
 export function PostCard({ post }: { post: PostResponse }) {
+    const auth = useContext(AuthContext)
+    const isLoggedIn = auth?.isLoggedIn ?? false
+
     const [mediaIndex, setMediaIndex] = useState<number>(0)
 
     const [slideFrom, setSlideFrom] = useState<'left' | 'right'>('right')
     const media = post.media[mediaIndex]
 
     const updateLike = useUpdateLike()
+    const recordPostWatch = useRecordPostWatch()
 
     const cardRef = useRef<HTMLElement | null>(null)
 
+    const hasRecordedRef = useRef<boolean>(false)
+
+    const recordWatchOnce = () => {
+        if (!isLoggedIn || hasRecordedRef.current) {
+            return
+        }
+        hasRecordedRef.current = true
+        recordPostWatch.mutate(post.id)
+        console.log('Log PostId', post.id)
+    }
+
+    const handleMediaTimeUpdate = (e: SyntheticEvent<HTMLMediaElement>) => {
+        if (!isLoggedIn || hasRecordedRef.current) {
+            return
+        }
+        if (e.currentTarget.currentTime >= 3) {
+            recordWatchOnce()
+        }
+    }
+    const isCurrentMediaPlayable =
+        media?.contentType?.startsWith('video/') ||
+        media?.contentType?.startsWith('audio/')
     useEffect(() => {
+        if (!isLoggedIn || isCurrentMediaPlayable || hasRecordedRef.current) {
+            return
+        }
         const element = cardRef.current
 
-        const observer = new IntersectionObserver((entries) => {
-            const entry = entries[0]
-            if (entry.isIntersecting) {
-                if (cardRef.current != null) {
-                    return
+        let timer: number | null = null
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const entry = entries[0]
+
+                if (entry.isIntersecting && timer == null) {
+                    timer = window.setTimeout(() => {
+                        recordWatchOnce()
+                        observer.disconnect()
+                    }, 4000)
+                } else if (!entry.isIntersecting && timer != null) {
+                    // the reason why timer != null is if clearTimeout typescript errors since timer could be null
+                    // also u dont have toput !entry.isINtersecting because trace
+                    clearTimeout(timer)
+                    timer = null
                 }
-            }
-        })
+            },
+            // technically u can put 2 threshhold thats why we check if timer == null as well line 55
+            { threshold: 0.5 },
+        )
         if (element == null) {
             return
         }
+
         observer.observe(element)
-        return () => observer.disconnect()
-    }, [])
-
-    const ObserverCallback = () => {}
-
-    console.log(post)
+        return () => {
+            observer.disconnect()
+            if (timer != null) clearTimeout(timer)
+        }
+    }, [isCurrentMediaPlayable, isLoggedIn])
 
     const handleLike = () => {
         updateLike.mutate({
@@ -113,6 +166,8 @@ export function PostCard({ post }: { post: PostResponse }) {
                                         src={media.url}
                                         controls
                                         className="h-full w-full object-contain"
+                                        onTimeUpdate={handleMediaTimeUpdate}
+                                        onEnded={recordWatchOnce}
                                     />
                                 )}
                                 {media.contentType.startsWith('audio/') && (
@@ -120,6 +175,8 @@ export function PostCard({ post }: { post: PostResponse }) {
                                         src={media.url}
                                         controls
                                         className="w-full h-full object-contain"
+                                        onTimeUpdate={handleMediaTimeUpdate}
+                                        onEnded={recordWatchOnce}
                                     />
                                 )}
                             </div>

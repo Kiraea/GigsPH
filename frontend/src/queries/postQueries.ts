@@ -9,6 +9,7 @@ import {
     useMutation,
     useQueryClient,
 } from '@tanstack/react-query'
+import axios from 'axios'
 
 export type PostResponse = {
     id: string
@@ -58,6 +59,10 @@ export type SetLikeResponse = {
     postId: string
 }
 
+export type RecordPostWatchResponse = {
+    recorded: boolean
+}
+
 const createPost = async (request: CreatePostRequest) => {
     const response = await axiosInstance.post<CreatePostResponse>(
         '/posts',
@@ -79,6 +84,22 @@ const updateLike = async ({
     )
     return response.data
 }
+
+const recordPostWatch = async (
+    postId: string,
+): Promise<RecordPostWatchResponse> => {
+    const response = await axiosInstance.post<RecordPostWatchResponse>(
+        `/posts/${postId}/watch`,
+    )
+    return response.data
+}
+
+export const useRecordPostWatch = () => {
+    return useMutation({
+        mutationFn: recordPostWatch,
+    })
+}
+
 export const useUpdateLike = () => {
     const queryClient = useQueryClient()
 
@@ -146,5 +167,21 @@ export const getPublicPostQuery = (viewerId?: string) => {
             return response.data
         },
         getNextPageParam: (lastPage) => lastPage.cursor,
+        retry: (failureCount, error) => {
+            if (axios.isAxiosError(error)) {
+                const code = error.response?.data?.title
+                if (code === 'Feed.Retry') {
+                    return failureCount < 1
+                }
+                if (
+                    code === 'Feed.Expired' ||
+                    code === 'Feed.InvalidCursor' ||
+                    code === 'Feed.OwnerMismatch'
+                ) {
+                    return false
+                }
+            }
+            return failureCount < 1
+        },
     })
 }

@@ -1,11 +1,23 @@
 import { createFileRoute, Outlet } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ConversationCard } from '#/components/conversationCard.tsx'
 import {
+    getConversationMessagesQuery,
+    type GetConversationMessagesResponse,
     getConversationsQuery,
     getGroupInvitationsQuery,
+    type MessageDto,
+    type SendMessageRequest,
+    type SendMessageResponse,
 } from '#/queries/conversationQueries.tsx'
-import { useQuery } from '@tanstack/react-query'
+
+import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr'
+import {
+    type InfiniteData,
+    useInfiniteQuery,
+    useQuery,
+    useQueryClient,
+} from '@tanstack/react-query'
 import { getApiErrorMessage } from '#/utils/getApiErrorMessage.ts'
 import { StartDirectChat } from '#/components/StartDirectChat.tsx'
 import { CreateGroupModal } from '#/components/CreateGroupModal.tsx'
@@ -32,6 +44,86 @@ function RouteComponent() {
     const [isDirectModalOpen, setIsDirectModalOpen] = useState(false)
     const [isGroupModalOpen, setIsGroupModalOpen] = useState(false)
 
+    const queryClient = useQueryClient()
+    useEffect(() => {
+        const hubUrl = new URL(
+            '/hubs/chat',
+            import.meta.env.VITE_API_URL,
+        ).toString()
+        const connection = new HubConnectionBuilder()
+            .withUrl(hubUrl, { withCredentials: true })
+            .withAutomaticReconnect()
+            .configureLogging(LogLevel.Information)
+            .build()
+
+        connection.on('SendMessage', (message: SendMessageResponse) => {
+            void queryClient.invalidateQueries({
+                queryKey: ['conversations', 'list'],
+            })
+            queryClient.setQueryData<
+                InfiniteData<GetConversationMessagesResponse>
+            >(
+                ['conversations', 'messages', message.conversationId],
+                (oldData) => {
+                    if (!oldData) {
+                        return
+                    }
+                    // does message exist
+                    const alreadyExist = oldData.pages.some((page) => {
+                        return page.messages.some(
+                            (messageDto) => message.messageId === messageDto.id,
+                        )
+                    })
+                    if (alreadyExist) {
+                        return
+                    }
+
+                    const newMessageDto: MessageDto = {
+                        id: message.messageId,
+                        senderDisplayName: message.senderDisplayName,
+                        text: message.text,
+                        senderUserId: message.senderUserId,
+                        clientMessageId: message.clientMessageId,
+                        createdAt: message.createdAt,
+                    }
+
+                    return {
+                        ...oldData,
+                        pages: oldData.pages.map((page, index) => {
+                            if (index === 0) {
+                                return {
+                                    ...page,
+                                    messages: [...page.messages, newMessageDto],
+                                }
+                            }
+                            return page
+                        }),
+                    }
+                },
+            )
+        })
+
+        connection.on('ConversationAccepted', () => {
+            // SignalR's .on() ignores whatever your callback returns anyway—it does not await it.
+            // also doesnot have a nextr line after so put void
+            void queryClient.invalidateQueries({
+                queryKey: ['conversations', 'list'],
+            })
+        })
+        connection.start().catch((err) => {
+            console.error('SignalR connection failed:', err)
+        })
+        return () => {
+            connection.onclose(async () => {
+                connection.off('SendMessage')
+                connection.off('ConversationAccepted')
+                void connection.stop()
+            })
+        }
+    }, [queryClient])
+
+    // queryclient on top just to make eslint not warn
+
     return (
         <div className="grid grid-cols-[280px_minmax(0,1fr)]  ">
             <div className="flex flex-col gap-2 border-1 border-gray-200 h-screen ">
@@ -50,7 +142,8 @@ function RouteComponent() {
                             className={`flex-1 p-2 rounded-2xl ${toggleChat ? 'bg-background-medium' : 'bg-background-high'}`}
                             onClick={() => setToggleChat(false)}
                         >
-                            Request{totalRequests > 0 ? ` (${totalRequests})` : ''}
+                            Request
+                            {totalRequests > 0 ? ` (${totalRequests})` : ''}
                         </button>
                     </div>
 

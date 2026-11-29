@@ -6,10 +6,11 @@ export const Route = createFileRoute('/_app/feed')({
 import { PostCard } from '#/components/PostCard.tsx'
 import { useContext, useState } from 'react'
 import { AuthContext } from '#/contexts/authContext.tsx'
-import { useInfiniteQuery } from '@tanstack/react-query'
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
 import { getPublicPostQuery } from '#/queries/postQueries.ts'
 import { getApiErrorMessage } from '#/utils/getApiErrorMessage.ts'
 import { CreatePostmodal } from '#/components/CreatePostmodal.tsx'
+import axios from 'axios'
 
 function FeedPage() {
     const auth = useContext(AuthContext)
@@ -34,6 +35,22 @@ function FeedPage() {
             return
         }
         setIsCreateModalopen(true)
+    }
+    const queryClient = useQueryClient()
+    const handleFetchNextPage = async () => {
+        const result = await fetchNextPage()
+        if (result.isError && axios.isAxiosError(result.error)) {
+            const code = result.error?.response?.data.title
+            if (
+                code === 'Feed.Expired' ||
+                code === 'Feed.InvalidCursor' ||
+                code === 'Feed.OwnerMismatch'
+            ) {
+                await queryClient.resetQueries({
+                    queryKey: ['posts', auth?.user?.id || 'anonymous'],
+                })
+            }
+        }
     }
 
     return (
@@ -75,7 +92,7 @@ function FeedPage() {
                         <button
                             className=""
                             disabled={isFetchingNextPage}
-                            onClick={() => fetchNextPage()}
+                            onClick={() => handleFetchNextPage()}
                         >
                             {isFetchingNextPage
                                 ? 'Fetching Next Page...'
