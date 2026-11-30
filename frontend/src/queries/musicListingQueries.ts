@@ -1,6 +1,10 @@
 ﻿// ── Enums ──
 import { axiosInstance } from '#/axiosInstance.tsx'
-import { queryOptions } from '@tanstack/react-query'
+import {
+    queryOptions,
+    useMutation,
+    useQueryClient,
+} from '@tanstack/react-query'
 
 export type MusicListingApplicationStatus = 'Pending' | 'Accepted' | 'Withdrawn'
 
@@ -182,3 +186,30 @@ export const getMusicListingsQuery = async ({
 }
 
 // ── Mutations ──
+
+const cancelMusicListingApplication = async ({
+    musicListingId,
+    applicationId,
+}: {
+    musicListingId: string
+    applicationId: string
+}): Promise<CancelMusicListingApplicationResponse> => {
+    const response =
+        await axiosInstance.post<CancelMusicListingApplicationResponse>(
+            `/music-listings/${musicListingId}/applications/${applicationId}/cancel`,
+        )
+    return response.data
+}
+
+export const useCancelMusicListingApplication = () => {
+    const queryClient = useQueryClient()
+
+    return useMutation({
+        mutationFn: cancelMusicListingApplication,
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({
+                queryKey: ['music-listings'],
+            })
+        },
+    })
+}
