@@ -14,9 +14,14 @@ export type MusicListingGenreDto = {
     name: string
 }
 
+export type MusicListingInstrumentDto = {
+    id: string
+    name: string
+}
+
 export type MusicListingSlotDto = {
     id: string
-    instrumentId: string
+    instrument: MusicListingInstrumentDto
     isFilled: boolean
     note: string | null
 }
@@ -45,6 +50,16 @@ export type GetMusicListingsRequest = {
 
 export type GetMusicListingsResponse = {
     posts: MusicListingDto[]
+}
+
+// ── GetMyMusicListings ──
+export type MyMusicListingDto = MusicListingDto & {
+    createdAt: string
+    pendingApplicationCount: number
+}
+
+export type GetMyMusicListingsResponse = {
+    listings: MyMusicListingDto[]
 }
 
 // ── CreateMusicListing ──
@@ -89,12 +104,32 @@ export type MusicListingApplicantDto = {
 
 export type MusicListingSlotApplicantsDto = {
     slotId: string
-    instrumentId: string
+    instrument: MusicListingInstrumentDto
     applicants: MusicListingApplicantDto[]
 }
 
 export type GetMusicListingApplicationsResponse = {
     slots: MusicListingSlotApplicantsDto[]
+}
+
+// ── GetMyMusicListingApplications ──
+export type MyMusicListingApplicationDto = {
+    applicationId: string
+    musicListingId: string
+    slotId: string
+    instrument: MusicListingInstrumentDto
+    genre: MusicListingGenreDto | null
+    listingTitle: string
+    city: string
+    startsAt: string
+    endsAt: string
+    status: MusicListingApplicationStatus
+    note: string | null
+    createdAt: string
+}
+
+export type GetMyMusicListingApplicationsResponse = {
+    applications: MyMusicListingApplicationDto[]
 }
 
 // ── AcceptMusicListingApplicant ──
@@ -111,17 +146,6 @@ export type CancelMusicListingApplicationResponse = {
 
 // ── Queries ──
 
-/*
-
-    public Guid? GenreId { get; init; }
-    public Guid? InstrumentId { get; init; }
-    public string? City { get; init; }
-    public DateTime? StartsAfter { get; init; }
-    public int Page { get; init; } = 1;
-    public int PageSize { get; init; } = 20;
-
-        
- */
 const getMusicListings = async ({
     genreId,
     instrumentId,
@@ -129,14 +153,7 @@ const getMusicListings = async ({
     startsAfter,
     page = 1,
     pageSize = 20,
-}: {
-    genreId?: string
-    instrumentId?: string
-    city?: string
-    startsAfter?: string
-    page: number
-    pageSize: number
-}) => {
+}: GetMusicListingsRequest = {}) => {
     const response = await axiosInstance.get<GetMusicListingsResponse>(
         '/music-listings',
         {
@@ -153,25 +170,18 @@ const getMusicListings = async ({
     return response.data
 }
 
-export const getMusicListingsQuery = async ({
+export const getMusicListingsQuery = ({
     genreId,
     instrumentId,
     city,
     startsAfter,
     page = 1,
     pageSize = 20,
-}: {
-    genreId?: string
-    instrumentId?: string
-    city?: string
-    startsAfter?: string
-    page: number
-    pageSize: number
-}) => {
+}: GetMusicListingsRequest = {}) => {
     return queryOptions({
         queryKey: [
             'music-listings',
-            { genreId, instrumentId, city, startsAfter, page },
+            { genreId, instrumentId, city, startsAfter, page, pageSize },
         ],
         queryFn: () =>
             getMusicListings({
@@ -182,6 +192,59 @@ export const getMusicListingsQuery = async ({
                 page,
                 pageSize,
             }),
+    })
+}
+
+const getMyMusicListings = async () => {
+    const response =
+        await axiosInstance.get<GetMyMusicListingsResponse>(
+            `/music-listings/me`,
+        )
+    return response.data
+}
+
+export const getMyMusicListingsQuery = () => {
+    return queryOptions({
+        queryKey: ['music-listings', 'me'],
+        queryFn: getMyMusicListings,
+    })
+}
+
+const getMusicListingApplications = async (musicListingId: string) => {
+    const response =
+        await axiosInstance.get<GetMusicListingApplicationsResponse>(
+            `/music-listings/${musicListingId}/applications`,
+        )
+    return response.data
+}
+
+export const getMusicListingApplicationsQuery = (musicListingId: string) => {
+    return queryOptions({
+        queryKey: ['music-listings', musicListingId, 'applications'],
+        queryFn: () => getMusicListingApplications(musicListingId),
+        enabled: Boolean(musicListingId),
+    })
+}
+
+const getMyMusicListingApplications = async (
+    status?: MusicListingApplicationStatus,
+) => {
+    const response =
+        await axiosInstance.get<GetMyMusicListingApplicationsResponse>(
+            `/music-listings/my-applications`,
+            {
+                params: { status: status },
+            },
+        )
+    return response.data
+}
+
+export const getMyMusicListingApplicationsQuery = (
+    status?: MusicListingApplicationStatus,
+) => {
+    return queryOptions({
+        queryKey: ['music-listing-applications', 'me', { status }],
+        queryFn: () => getMyMusicListingApplications(status),
     })
 }
 
@@ -206,6 +269,83 @@ export const useCancelMusicListingApplication = () => {
 
     return useMutation({
         mutationFn: cancelMusicListingApplication,
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({
+                queryKey: ['music-listings'],
+            })
+            await queryClient.invalidateQueries({
+                queryKey: ['music-listing-applications', 'me'],
+            })
+        },
+    })
+}
+
+const createMusicListing = async (request: CreateMusicListingRequest) => {
+    const response = await axiosInstance.post<CreateMusicListingResponse>(
+        '/music-listings',
+        request,
+    )
+    return response.data
+}
+
+export const useCreateMusicListing = () => {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: createMusicListing,
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({
+                queryKey: ['music-listings'],
+            })
+        },
+    })
+}
+
+const applyToMusicListingSlot = async ({
+    request,
+    musicListingId,
+    slotId,
+}: {
+    request: ApplyToMusicListingSlotRequest
+    musicListingId: string
+    slotId: string
+}) => {
+    const response = await axiosInstance.post<ApplyToMusicListingSlotResponse>(
+        `/music-listings/${musicListingId}/slots/${slotId}/applications`,
+        request,
+    )
+    return response.data
+}
+
+export const useApplyToMusicListingSlot = () => {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: applyToMusicListingSlot,
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({
+                queryKey: ['music-listing-applications', 'me'],
+            })
+        },
+    })
+}
+
+const acceptMusicListingApplication = async ({
+    musicListingId,
+    applicationId,
+}: {
+    musicListingId: string
+    applicationId: string
+}) => {
+    const response =
+        await axiosInstance.post<AcceptMusicListingApplicantResponse>(
+            `/music-listings/${musicListingId}/applications/${applicationId}/accept`,
+        )
+    return response.data
+}
+
+export const useAcceptMusicListingApplication = () => {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: acceptMusicListingApplication,
         onSuccess: async () => {
             await queryClient.invalidateQueries({
                 queryKey: ['music-listings'],

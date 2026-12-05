@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using PrjA.Common;
 using PrjA.Domain.Entities;
+using PrjA.Features.Instruments;
 using PrjA.Infrastructure;
 
 namespace PrjA.Features.MusicListings.GetMusicListingApplications;
@@ -38,7 +39,11 @@ public class GetMusicListingApplicationsHandler
                 Slots = ml.Slots.Select(mls => new MusicListingSlotApplicantsDto()
                 {
                     SlotId = mls.Id,
-                    InstrumentId= mls.InstrumentId,
+                    Instrument = new InstrumentDto
+                    {
+                        Id = mls.InstrumentId,
+                        Name = mls.Instrument != null ? mls.Instrument.Name : "Unknown",
+                    },
                     Applicants = mls.Applications.Select(mla => new MusicListingApplicantDto()
                     {
                         ApplicantUserId = mla.ApplicantUserId,

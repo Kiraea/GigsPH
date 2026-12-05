@@ -1,4 +1,3 @@
-using FluentValidation;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using PrjA.Infrastructure;
@@ -11,30 +10,22 @@ namespace PrjA.Features.MusicListings.GetMusicListings;
 public class GetMusicListingsEndpoint : ControllerBase
 {
     private readonly GetMusicListingsHandler _handler;
-    private readonly IValidator<GetMusicListingsRequest> _validator;
 
-    public GetMusicListingsEndpoint(GetMusicListingsHandler handler, IValidator<GetMusicListingsRequest> validator)
+    public GetMusicListingsEndpoint(GetMusicListingsHandler handler)
     {
         _handler = handler;
-        _validator = validator;
     }
 
     [HttpGet]
     public async Task<ActionResult<GetMusicListingsResponse>> GetMusicListings(
-        [FromQuery] GetMusicListingsRequest request)
+        [FromQuery] Guid? genreId,
+        [FromQuery] Guid? instrumentId,
+        [FromQuery] string? city,
+        [FromQuery] DateTime? startsAfter,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20)
     {
-        var result = await _validator.ValidateAsync(request);
-        foreach (var error in result.Errors)
-        {
-            ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
-        }
-
-        if (!ModelState.IsValid)
-        {
-            return ValidationProblem(ModelState);
-        }
-
-        var response = await _handler.HandleAsync(request);
+        var response = await _handler.HandleAsync(genreId, instrumentId, city, startsAfter, page, pageSize);
         return response.isSuccess ? Ok(response.Value) : response.ToProblemDetails(this);
     }
 }

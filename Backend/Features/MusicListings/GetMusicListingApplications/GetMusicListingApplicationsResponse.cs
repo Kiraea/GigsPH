@@ -1,4 +1,5 @@
 using PrjA.Domain.Entities;
+using PrjA.Features.Instruments;
 
 namespace PrjA.Features.MusicListings.GetMusicListingApplications;
 
@@ -10,7 +11,7 @@ public class GetMusicListingApplicationsResponse
 public class MusicListingSlotApplicantsDto
 {
     public Guid SlotId { get; init; }
-    public Guid InstrumentId { get; init; }
+    public required InstrumentDto Instrument { get; init; }
     public IReadOnlyList<MusicListingApplicantDto> Applicants { get; init; } = [];
 }
 

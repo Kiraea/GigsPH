@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using PrjA.Common;
 using PrjA.Domain.Entities;
 using PrjA.Features.Genres;
+using PrjA.Features.Instruments;
 using PrjA.Infrastructure;
 
 namespace PrjA.Features.MusicListings.GetMusicListing;
@@ -35,7 +36,11 @@ public class GetMusicListingHandler
                 Title =  ml.Title,
                 Slots = ml.Slots.Select(mls => new MusicListingSlotDto()
                 {
-                    InstrumentId = mls.InstrumentId,
+                    Instrument = new InstrumentDto
+                    {
+                        Id = mls.InstrumentId,
+                        Name = mls.Instrument != null ? mls.Instrument.Name : "Unknown",
+                    },
                     Id = mls.Id,
                     IsFilled = mls.Applications.Any(mla => mla.Status == MusicListingApplicationStatus.Accepted) ,
                     Note =  mls.Note,
