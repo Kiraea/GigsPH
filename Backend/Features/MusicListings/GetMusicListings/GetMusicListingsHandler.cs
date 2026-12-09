@@ -81,7 +81,7 @@ public class GetMusicListingsHandler
 
         return Result<GetMusicListingsResponse>.Success(new GetMusicListingsResponse()
         {
-            Posts = listOfMusiclistings,
+            Listings = listOfMusiclistings,
         });
     }
 }

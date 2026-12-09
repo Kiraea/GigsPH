@@ -49,7 +49,7 @@ export type GetMusicListingsRequest = {
 }
 
 export type GetMusicListingsResponse = {
-    posts: MusicListingDto[]
+    listings: MusicListingDto[]
 }
 
 // ── GetMyMusicListings ──
