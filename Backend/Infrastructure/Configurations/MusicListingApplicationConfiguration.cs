@@ -10,10 +10,17 @@ public class MusicListingApplicationConfiguration : IEntityTypeConfiguration<Mus
     {
         builder.HasOne(mla => mla.MusicListingSlot).WithMany(s => s.Applications).HasForeignKey(mla => mla.MusicListingSlotId);
         builder.HasOne(mla => mla.ApplicantUser).WithMany().HasForeignKey(mla => mla.ApplicantUserId);
-        
 
-        // HAS ONE one application rows points to one User row only. With many means several appliocation can point to the same user row
-        
-        
+        builder.HasIndex(mla => mla.MusicListingSlotId, "IX_MusicListingApplications_SlotId_Accepted").IsUnique()
+            .HasFilter("\"Status\" = 1");
+
+        builder.HasIndex(mla => new { mla.MusicListingSlotId, mla.ApplicantUserId },
+                "IX_MusicListingApplications_SlotId_Pending").IsUnique()
+            .HasFilter(
+                $"\"Status\" IN ({(int)MusicListingApplicationStatus.Pending}, {(int)MusicListingApplicationStatus.Accepted})");
+
+
+
+
     }
 }

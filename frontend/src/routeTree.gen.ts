@@ -21,6 +21,8 @@ import { Route as AppAuthenticatedConversationsRouteImport } from './routes/_app
 import { Route as AppAuthenticatedDiscoverRouteImport } from './routes/_app/_authenticated/discover'
 import { Route as AppAuthenticatedMusicListingsRouteImport } from './routes/_app/_authenticated/music-listings'
 import { Route as AppAuthenticatedOnboardingRouteImport } from './routes/_app/_authenticated/onboarding'
+import { Route as AppBandsBandIdRouteImport } from './routes/_app/bands/$bandId'
+import { Route as AppUsersUserIdRouteImport } from './routes/_app/users/$userId'
 import { Route as AppAuthenticatedConversationsIndexRouteImport } from './routes/_app/_authenticated/conversations/index'
 import { Route as AppAuthenticatedConversationsConversationIdRouteImport } from './routes/_app/_authenticated/conversations/$conversationId'
 
@@ -86,6 +88,16 @@ const AppAuthenticatedOnboardingRoute =
     path: '/onboarding',
     getParentRoute: () => AppAuthenticatedRoute,
   } as any)
+const AppBandsBandIdRoute = AppBandsBandIdRouteImport.update({
+  id: '/bands/$bandId',
+  path: '/bands/$bandId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppUsersUserIdRoute = AppUsersUserIdRouteImport.update({
+  id: '/users/$userId',
+  path: '/users/$userId',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAuthenticatedConversationsIndexRoute =
   AppAuthenticatedConversationsIndexRouteImport.update({
     id: '/',
@@ -110,6 +122,8 @@ export interface FileRoutesByFullPath {
   '/discover': typeof AppAuthenticatedDiscoverRoute
   '/music-listings': typeof AppAuthenticatedMusicListingsRoute
   '/onboarding': typeof AppAuthenticatedOnboardingRoute
+  '/bands/$bandId': typeof AppBandsBandIdRoute
+  '/users/$userId': typeof AppUsersUserIdRoute
   '/conversations/$conversationId': typeof AppAuthenticatedConversationsConversationIdRoute
   '/conversations/': typeof AppAuthenticatedConversationsIndexRoute
 }
@@ -123,6 +137,8 @@ export interface FileRoutesByTo {
   '/discover': typeof AppAuthenticatedDiscoverRoute
   '/music-listings': typeof AppAuthenticatedMusicListingsRoute
   '/onboarding': typeof AppAuthenticatedOnboardingRoute
+  '/bands/$bandId': typeof AppBandsBandIdRoute
+  '/users/$userId': typeof AppUsersUserIdRoute
   '/conversations/$conversationId': typeof AppAuthenticatedConversationsConversationIdRoute
   '/conversations': typeof AppAuthenticatedConversationsIndexRoute
 }
@@ -140,6 +156,8 @@ export interface FileRoutesById {
   '/_app/_authenticated/discover': typeof AppAuthenticatedDiscoverRoute
   '/_app/_authenticated/music-listings': typeof AppAuthenticatedMusicListingsRoute
   '/_app/_authenticated/onboarding': typeof AppAuthenticatedOnboardingRoute
+  '/_app/bands/$bandId': typeof AppBandsBandIdRoute
+  '/_app/users/$userId': typeof AppUsersUserIdRoute
   '/_app/_authenticated/conversations/$conversationId': typeof AppAuthenticatedConversationsConversationIdRoute
   '/_app/_authenticated/conversations/': typeof AppAuthenticatedConversationsIndexRoute
 }
@@ -156,6 +174,8 @@ export interface FileRouteTypes {
     | '/discover'
     | '/music-listings'
     | '/onboarding'
+    | '/bands/$bandId'
+    | '/users/$userId'
     | '/conversations/$conversationId'
     | '/conversations/'
   fileRoutesByTo: FileRoutesByTo
@@ -169,6 +189,8 @@ export interface FileRouteTypes {
     | '/discover'
     | '/music-listings'
     | '/onboarding'
+    | '/bands/$bandId'
+    | '/users/$userId'
     | '/conversations/$conversationId'
     | '/conversations'
   id:
@@ -185,6 +207,8 @@ export interface FileRouteTypes {
     | '/_app/_authenticated/discover'
     | '/_app/_authenticated/music-listings'
     | '/_app/_authenticated/onboarding'
+    | '/_app/bands/$bandId'
+    | '/_app/users/$userId'
     | '/_app/_authenticated/conversations/$conversationId'
     | '/_app/_authenticated/conversations/'
   fileRoutesById: FileRoutesById
@@ -283,6 +307,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAuthenticatedOnboardingRouteImport
       parentRoute: typeof AppAuthenticatedRoute
     }
+    '/_app/bands/$bandId': {
+      id: '/_app/bands/$bandId'
+      path: '/bands/$bandId'
+      fullPath: '/bands/$bandId'
+      preLoaderRoute: typeof AppBandsBandIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/users/$userId': {
+      id: '/_app/users/$userId'
+      path: '/users/$userId'
+      fullPath: '/users/$userId'
+      preLoaderRoute: typeof AppUsersUserIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/_authenticated/conversations/': {
       id: '/_app/_authenticated/conversations/'
       path: '/'
@@ -341,11 +379,15 @@ const AppAuthenticatedRouteWithChildren =
 interface AppRouteChildren {
   AppAuthenticatedRoute: typeof AppAuthenticatedRouteWithChildren
   AppFeedRoute: typeof AppFeedRoute
+  AppBandsBandIdRoute: typeof AppBandsBandIdRoute
+  AppUsersUserIdRoute: typeof AppUsersUserIdRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAuthenticatedRoute: AppAuthenticatedRouteWithChildren,
   AppFeedRoute: AppFeedRoute,
+  AppBandsBandIdRoute: AppBandsBandIdRoute,
+  AppUsersUserIdRoute: AppUsersUserIdRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

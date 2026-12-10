@@ -22,5 +22,6 @@ public class MyMusicListingApplicationDto
     public DateTime EndsAt { get; init; }
     public MusicListingApplicationStatus Status { get; init; }
     public string? Note { get; init; }
+    public DateTime? ListingCancelledAt { get; init; }
     public DateTime CreatedAt { get; init; }
 }

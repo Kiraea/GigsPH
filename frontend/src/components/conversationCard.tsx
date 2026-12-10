@@ -9,28 +9,28 @@ export function ConversationCard({
 }) {
     return (
         <Link
-            className="flex justify-between "
+            className="flex justify-between gap-2 rounded-xl px-3 py-2 mx-2 hover:bg-background-medium"
             to="/conversations/$conversationId"
             params={{ conversationId: conversation.conversationId }}
             activeProps={{ className: 'bg-background-medium' }}
         >
             <div className="flex-col flex-1 flex min-w-0">
-                <p className="truncate font-bold text-md">
+                <p className="truncate font-semibold text-md">
                     {conversation.conversationName}
                 </p>
 
                 {conversation.latestSender != null &&
                     conversation.latestMessage != null && (
-                        <p className="truncate font-bold text-sm">
+                        <p className="truncate text-sm text-foreground-low">
                             {conversation.latestSender}:{' '}
                             {conversation.latestMessage}
                         </p>
                     )}
             </div>
 
-            <div className="shrink-0 w-20">
+            <div className="shrink-0 text-right">
                 {conversation.latestDate != null && (
-                    <time className="font-medium text-sm">
+                    <time className="text-xs text-foreground-low">
                         {ConvertDateTimeToReadableSummary(
                             conversation.latestDate,
                         )}

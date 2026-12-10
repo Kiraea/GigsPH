@@ -77,6 +77,15 @@ export type GetMyBandResponse = {
     createdAt: string
 }
 
+export type GetBandResponse = {
+    id: string
+    name: string
+    description: string | null
+    memberCount: number
+    members: BandMember[]
+    createdAt: string
+}
+
 export type GetMyBandInvitationResponse = {
     invitationId: string
     bandId: string
@@ -174,6 +183,51 @@ export const getMyBandsQuery = () => {
     return queryOptions<GetMyBandResponse[]>({
         queryKey: ['bands', 'me'],
         queryFn: getMyBands,
+    })
+}
+
+const getBand = async (bandId: string): Promise<GetBandResponse> => {
+    const response = await axiosInstance.get<GetBandResponse>(
+        `/bands/${bandId}`,
+    )
+    return response.data
+}
+
+export const getBandQuery = (bandId: string) => {
+    return queryOptions<GetBandResponse>({
+        queryKey: ['bands', bandId],
+        queryFn: () => getBand(bandId),
+        enabled: Boolean(bandId),
+    })
+}
+
+const getPublicBands = async ({
+    search,
+    page,
+    pageSize,
+}: {
+    search?: string
+    page: number
+    pageSize: number
+}): Promise<GetPublicBandsResponse> => {
+    const response = await axiosInstance.get<GetPublicBandsResponse>('/bands', {
+        params: {
+            search: search?.trim() || undefined,
+            page,
+            pageSize,
+        },
+    })
+    return response.data
+}
+
+export const getPublicBandsQuery = (
+    search?: string,
+    page: number = 1,
+    pageSize: number = 12,
+) => {
+    return queryOptions<GetPublicBandsResponse>({
+        queryKey: ['bands', 'public', search ?? '', page, pageSize],
+        queryFn: () => getPublicBands({ search, page, pageSize }),
     })
 }
 

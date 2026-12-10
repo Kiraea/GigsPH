@@ -29,6 +29,8 @@ function FeedPage() {
     const posts = data?.pages.flatMap((page) => page.posts ?? []) ?? []
     const navigate = useNavigate()
 
+    const userInitial = (auth?.user?.displayName?.[0] ?? '?').toUpperCase()
+
     const handleShareClick = () => {
         if (!auth?.isLoggedIn) {
             navigate({ to: '/login' })
@@ -55,16 +57,15 @@ function FeedPage() {
 
     return (
         <div className="min-h-screen grid grid-cols-3 bg-background-high">
-            <div className="col-span-2 col-start-1 flex items-start justify-center">
+            <div className="col-span-2 col-start-1 flex items-start justify-center p-5">
                 <div className="flex flex-col w-full max-w-180 justify-center gap-5">
-                    <div className="flex p-5 max-w-180 shadow rounded-2xl w-full items-center ">
-                        <div className="flex w-1/10 ">
-                            <div className="h-13 w-13 rounded-full bg-background-low p-5 flex items-center justify-center">
-                                A
-                            </div>
+                    <div className="flex p-5 max-w-180 shadow rounded-2xl w-full items-center gap-3">
+                        <div className="h-12 w-12 shrink-0 rounded-full bg-background-low flex items-center justify-center font-semibold">
+                            {userInitial}
                         </div>
                         <button
-                            className="flex-1 bg-background-medium rounded-2xl p-2 text-start text-foreground-low"
+                            type="button"
+                            className="flex-1 bg-background-medium rounded-2xl px-4 py-2 text-start text-foreground-low"
                             onClick={handleShareClick}
                         >
                             Share a clip!
@@ -76,12 +77,22 @@ function FeedPage() {
                         )}
                     </div>
 
-                    {isPending && <div>Loading...</div>}
+                    {isPending && (
+                        <div className="text-sm text-foreground-low">
+                            Loading...
+                        </div>
+                    )}
 
-                    {isError && <div>{getApiErrorMessage(error)}</div>}
+                    {isError && (
+                        <div className="text-sm text-red-500">
+                            {getApiErrorMessage(error)}
+                        </div>
+                    )}
 
                     {!isPending && !isError && posts.length == 0 && (
-                        <div>No Posts Available</div>
+                        <div className="text-sm text-foreground-low">
+                            No Posts Available
+                        </div>
                     )}
 
                     {posts.map((post) => {
@@ -90,13 +101,14 @@ function FeedPage() {
 
                     {hasNextPage && (
                         <button
-                            className=""
+                            type="button"
+                            className="self-center bg-background-medium px-4 py-2 rounded-xl text-sm font-medium disabled:opacity-50"
                             disabled={isFetchingNextPage}
                             onClick={() => handleFetchNextPage()}
                         >
                             {isFetchingNextPage
                                 ? 'Fetching Next Page...'
-                                : 'Next'}
+                                : 'Load More'}
                         </button>
                     )}
                 </div>

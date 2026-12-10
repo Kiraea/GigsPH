@@ -41,7 +41,8 @@ public class CancelMusicListingApplicationHandler
             .Select(mla => new
             {
                 Application = mla,
-                StartsAt = mla.MusicListingSlot!.MusicListing!.StartsAt
+                StartsAt = mla.MusicListingSlot!.MusicListing!.StartsAt,
+                CancelledAt = mla.MusicListingSlot.MusicListing.CancelledAt,
             })
             .FirstOrDefaultAsync();
 
@@ -75,6 +76,19 @@ public class CancelMusicListingApplicationHandler
                 Type = ErrorType.BadRequest,
             });
         }
+        
+        if (found.CancelledAt!= null)
+        {
+            
+            return Result<CancelMusicListingApplicationResponse>.Failure(new Error
+            {
+                Code = "MusicListing.Cancelled",
+                Message = "Music listing is cancelled, cannot apply",
+                Type = ErrorType.BadRequest,
+            });
+        }
+
+
 
         if (application.Status != MusicListingApplicationStatus.Pending
             && application.Status != MusicListingApplicationStatus.Accepted)

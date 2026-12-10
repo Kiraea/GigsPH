@@ -15,6 +15,7 @@ public class MusicListingDto
     public DateTime StartsAt { get; init; }
     public DateTime EndsAt { get; init; }
     public DateTime ExpiresAt { get; init; }
+    
     public IReadOnlyList<MusicListingSlotDto> Slots { get; init; } = [];
 }
 

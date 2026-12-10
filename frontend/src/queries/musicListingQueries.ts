@@ -56,6 +56,8 @@ export type GetMusicListingsResponse = {
 export type MyMusicListingDto = MusicListingDto & {
     createdAt: string
     pendingApplicationCount: number
+    cancelledAt: string | null
+    hasApplications: boolean
 }
 
 export type GetMyMusicListingsResponse = {
@@ -126,6 +128,7 @@ export type MyMusicListingApplicationDto = {
     status: MusicListingApplicationStatus
     note: string | null
     createdAt: string
+    listingCancelledAt: string | null
 }
 
 export type GetMyMusicListingApplicationsResponse = {
@@ -142,6 +145,14 @@ export type AcceptMusicListingApplicantResponse = {
 export type CancelMusicListingApplicationResponse = {
     applicationId: string
     slotId: string
+}
+export type CancelMusicListingResponse = {
+    musicListingId: string
+    cancelledAt: string
+}
+
+export type DeleteMusicListingResponse = {
+    musicListingId: string
 }
 
 // ── Queries ──
@@ -292,6 +303,43 @@ export const useCreateMusicListing = () => {
     const queryClient = useQueryClient()
     return useMutation({
         mutationFn: createMusicListing,
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({
+                queryKey: ['music-listings'],
+            })
+        },
+    })
+}
+
+const cancelMusicListing = async (musicListingId: string) => {
+    const response = await axiosInstance.post<CancelMusicListingResponse>(
+        `/music-listings/${musicListingId}/cancel`,
+    )
+    return response.data
+}
+
+export const useCancelMusicListing = () => {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: cancelMusicListing,
+        onSuccess: async () => {
+            await queryClient.invalidateQueries({
+                queryKey: ['music-listings'],
+            })
+        },
+    })
+}
+
+const deleteMusicListing = async (musicListingId: string) => {
+    const response = await axiosInstance.delete<DeleteMusicListingResponse>(
+        `/music-listings/${musicListingId}`,
+    )
+    return response.data
+}
+export const useDeleteMusicListing = () => {
+    const queryClient = useQueryClient()
+    return useMutation({
+        mutationFn: deleteMusicListing,
         onSuccess: async () => {
             await queryClient.invalidateQueries({
                 queryKey: ['music-listings'],

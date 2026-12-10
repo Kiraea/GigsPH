@@ -27,32 +27,47 @@ function RegisterPage() {
     }
 
     return (
-        <div className=" min-h-screen flex items-center justify-center border-2px ">
+        <div className="min-h-screen flex items-center justify-center">
             <div className="grid w-full aspect-[3/1] max-w-4xl grid-cols-2 rounded-2xl overflow-hidden shadow-md">
-                <div className="border-foreground-high flex flex-col bg-emerald-400 flex items-center justify-center">
-                    <div className="font-extrabold text-fixed-white text-4xl">
+                <div className="flex flex-col bg-emerald-400 items-center justify-center">
+                    <div className="font-extrabold text-white text-4xl">
                         SessionPH
                     </div>
-                    <div className="text-fixed-white font-semibold text-md">
+                    <div className="text-white font-semibold text-md">
                         Register
                     </div>
                 </div>
 
                 <form
-                    className="bg-periwinkle  flex-col flex justify-center p-5 "
+                    className="bg-background-medium flex-col flex justify-center p-5"
                     onSubmit={submitRegister}
                 >
                     <div className="flex flex-col gap-5">
-                        <div className="flex flex-col">
-                            <div className="">Email</div>
-                            <input type="text" name="email" />
+                        <div className="flex flex-col gap-1">
+                            <label htmlFor="register-email">Email</label>
+                            <input
+                                id="register-email"
+                                type="email"
+                                name="email"
+                                className="px-3 py-2"
+                            />
                         </div>
-                        <div className="flex flex-col">
-                            <div className="">Password</div>
-                            <input type="password" name="password" />
+                        <div className="flex flex-col gap-1">
+                            <label htmlFor="register-password">Password</label>
+                            <input
+                                id="register-password"
+                                type="password"
+                                name="password"
+                                className="px-3 py-2"
+                            />
                         </div>
-                        <div className="flex gap-5 justify-between">
-                            <div className="">
+                        {registration.isError && (
+                            <p className="text-sm text-red-500">
+                                {getApiErrorMessage(registration.error)}
+                            </p>
+                        )}
+                        <div className="flex gap-5 items-center justify-between">
+                            <div>
                                 Already Registered?{' '}
                                 <Link to="/login">
                                     <span className="text-emerald-500">
@@ -60,18 +75,10 @@ function RegisterPage() {
                                     </span>
                                 </Link>
                             </div>
-
-                            {registration.isError && (
-                                <p className="text-red-400">
-                                    {getApiErrorMessage(
-                                        registration.error,
-                                    )}{' '}
-                                </p>
-                            )}
                             <button
                                 type="submit"
                                 disabled={registration.isPending}
-                                className=" bg-emerald-500 px-4 py-2 whitespace-nowrap font-bold rounded-xl text-fixed-white"
+                                className="bg-emerald-500 px-4 py-2 whitespace-nowrap font-bold rounded-xl text-white disabled:opacity-50"
                             >
                                 {registration.isPending
                                     ? 'Registering...'

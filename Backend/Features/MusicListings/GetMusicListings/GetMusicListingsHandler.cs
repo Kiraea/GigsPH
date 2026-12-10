@@ -28,7 +28,7 @@ public class GetMusicListingsHandler
         var safePageSize = Math.Clamp(pageSize, 1, 100);
         var skip = (safePage - 1) * safePageSize;
 
-        var query = _dbContext.MusicListings.AsNoTracking();
+        var query = _dbContext.MusicListings.AsNoTracking().Where(ml => ml.CancelledAt == null);
 
         if (genreId.HasValue)
         {

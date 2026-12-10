@@ -46,24 +46,31 @@ function RouteComponent() {
     const [postBand, setPostBand] = useState('')
 
     return (
-        <div className="grid grid-cols-[minmax(0,1fr)_320px]">
-            <div className=" flex flex-col border-foreground-high border-r-2 gap-5">
-                <div className="flex justify-between">
-                    <div className="flex-col">
-                        <div className="text-4xl font-bold">Bands</div>
-                        <div className="text-2xl font-medium text-foreground-medium">
+        <div className="grid grid-cols-[minmax(0,1fr)_320px] min-h-screen">
+            <div className="flex flex-col border-r border-background-low gap-6 p-6">
+                <div className="flex items-start justify-between gap-4">
+                    <div className="flex flex-col gap-0.5">
+                        <h1 className="text-2xl font-bold text-foreground-high">
+                            Bands
+                        </h1>
+                        <p className="text-sm text-foreground-low">
                             Manage your bands, lineups, and posts
-                        </div>
+                        </p>
                     </div>
 
-                    <button onClick={handleCreateModalOpen}>
-                        {' '}
+                    <button
+                        type="button"
+                        onClick={handleCreateModalOpen}
+                        className="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded-xl text-sm font-medium text-white shrink-0 transition-colors"
+                    >
                         + Create Band
                     </button>
                 </div>
 
                 <div className="flex">
-                    <h1>My Bands {bands.length}</h1>
+                    <h2 className="text-base font-semibold text-foreground-high">
+                        My Bands ({bands.length})
+                    </h2>
                 </div>
 
                 <div className="flex flex-col">
@@ -104,21 +111,27 @@ function RouteComponent() {
                     )}
 
                     {myBandsQuery.isPending && (
-                        <div> Loading Your Bands...</div>
+                        <div className="text-sm text-foreground-low">
+                            Loading your bands...
+                        </div>
                     )}
 
                     {myBandsQuery.isError && (
-                        <div> {getApiErrorMessage(myBandsQuery.error)} </div>
+                        <div className="text-sm text-red-500">
+                            {getApiErrorMessage(myBandsQuery.error)}
+                        </div>
                     )}
 
                     {!myBandsQuery.isError &&
                         !myBandsQuery.isPending &&
                         bands.length === 0 && (
-                            <div> Currently not in any band. </div>
+                            <div className="text-sm text-foreground-low">
+                                Currently not in any band.
+                            </div>
                         )}
 
                     {bands.length > 0 && (
-                        <div className="flex flex-col gap-5">
+                        <div className="flex flex-col gap-4">
                             {bands.map((myBand) => (
                                 <BandCard
                                     key={myBand.id}
@@ -133,15 +146,19 @@ function RouteComponent() {
                     )}
                 </div>
             </div>
-            <div className="flex flex-col gap-4">
-                <h2>Pending Invitations ({invitations.length})</h2>
+            <div className="flex flex-col gap-4 p-6">
+                <h2 className="text-base font-bold text-foreground-high">
+                    Pending Invitations ({invitations.length})
+                </h2>
 
                 {myBandInvitationsQuery.isPending && (
-                    <div>Loading invitations...</div>
+                    <div className="text-sm text-foreground-low">
+                        Loading invitations...
+                    </div>
                 )}
 
                 {myBandInvitationsQuery.isError && (
-                    <div>
+                    <div className="text-sm text-red-500">
                         {getApiErrorMessage(myBandInvitationsQuery.error)}
                     </div>
                 )}
@@ -149,11 +166,13 @@ function RouteComponent() {
                 {!myBandInvitationsQuery.isError &&
                     !myBandInvitationsQuery.isPending &&
                     invitations.length === 0 && (
-                        <div>No pending invitations.</div>
+                        <div className="text-sm text-foreground-low">
+                            No pending invitations.
+                        </div>
                     )}
 
                 {invitations.length > 0 && (
-                    <div className="flex flex-col gap-5">
+                    <div className="flex flex-col gap-4">
                         {invitations.map((myInvitation) => (
                             <BandInvitationsCard
                                 key={myInvitation.invitationId}

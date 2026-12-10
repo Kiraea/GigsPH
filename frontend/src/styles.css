@@ -19,15 +19,18 @@
     input[type="email"] {
         background-color: var(--color-background-high);
         color: var(--color-foreground-high);
-        border: 1px solid var(--color-foreground-high);
-        border-radius: 6px;
+        border: 1px solid var(--color-background-low);
+        border-radius: 8px;
     }
     body{
         background-color: var(--color-background-high);
         color: var(--color-foreground-high);
     }
     select {
-        border: 2px solid var(--color-foreground-high);
+        background-color: var(--color-background-high);
+        color: var(--color-foreground-high);
+        border: 1px solid var(--color-background-low);
+        border-radius: 8px;
     }
 
     input[type="checkbox"]{
@@ -38,20 +41,20 @@
 @theme {
 
     --font-sans: "Plus Jakarta Sans", sans-serif;
-    --color-background-low: #dde2ec;
-    --color-background-medium: #eef1f6;
+    --color-background-low: #cfd6e4;
+    --color-background-medium: #ebeff6;
     --color-background-high: #ffffff;
-    --color-foreground-low: #636a7c;
-    --color-foreground-medium: #404553;
-    --color-foreground-high: #1c1f2a;
+    --color-foreground-low: #6c7388;
+    --color-foreground-medium: #43495c;
+    --color-foreground-high: #141722;
 }
 .dark {
-    --color-background-low: #2e2c37;
-    --color-background-medium: #1c1b22;
-    --color-background-high: #141318;
-    --color-foreground-low: #a19eac;
-    --color-foreground-medium: #c8c6d0;
-    --color-foreground-high: #efedf3;
+    --color-background-low: #363447;
+    --color-background-medium: #1f1e29;
+    --color-background-high: #111016;
+    --color-foreground-low: #928ea6;
+    --color-foreground-medium: #c5c2d3;
+    --color-foreground-high: #f4f2f8;
 }
 @keyframes slide-from-left{
     from {opacity: 0; transform: translateX(100%);}

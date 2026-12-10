@@ -2,19 +2,16 @@ import { createFileRoute, Outlet } from '@tanstack/react-router'
 import { useEffect, useState } from 'react'
 import { ConversationCard } from '#/components/conversationCard.tsx'
 import {
-    getConversationMessagesQuery,
     type GetConversationMessagesResponse,
     getConversationsQuery,
     getGroupInvitationsQuery,
     type MessageDto,
-    type SendMessageRequest,
     type SendMessageResponse,
 } from '#/queries/conversationQueries.tsx'
 
 import { HubConnectionBuilder, LogLevel } from '@microsoft/signalr'
 import {
     type InfiniteData,
-    useInfiniteQuery,
     useQuery,
     useQueryClient,
 } from '@tanstack/react-query'
@@ -125,36 +122,40 @@ function RouteComponent() {
     // queryclient on top just to make eslint not warn
 
     return (
-        <div className="grid grid-cols-[280px_minmax(0,1fr)]  ">
-            <div className="flex flex-col gap-2 border-1 border-gray-200 h-screen ">
-                <h1 className="text-2xl font-bold px-2 pt-2">Messages</h1>
-                <div className="flex flex-1 min-h-0 flex-col gap-2">
-                    <div className="flex justify-around bg-background-medium p-1 mx-2 rounded-2xl">
+        <div className="grid grid-cols-[280px_minmax(0,1fr)]">
+            <div className="flex flex-col gap-3 border-r border-background-low bg-background-high h-dvh">
+                <h1 className="text-xl font-bold px-4 pt-5 text-foreground-high">
+                    Messages
+                </h1>
+                <div className="flex flex-1 min-h-0 flex-col gap-3">
+                    <div className="flex justify-around bg-background-medium p-1 mx-3 rounded-xl">
                         <button
                             type="button"
-                            className={`flex-1 p-2 rounded-2xl ${toggleChat ? 'bg-background-high' : 'bg-background-medium'}`}
+                            className={`flex-1 py-1.5 px-2 text-sm rounded-lg transition-colors ${toggleChat ? 'bg-background-high font-semibold text-foreground-high shadow-xs' : 'text-foreground-low hover:text-foreground-high'}`}
                             onClick={() => setToggleChat(true)}
                         >
                             Chat
                         </button>
                         <button
                             type="button"
-                            className={`flex-1 p-2 rounded-2xl ${toggleChat ? 'bg-background-medium' : 'bg-background-high'}`}
+                            className={`flex-1 py-1.5 px-2 text-sm rounded-lg transition-colors ${toggleChat ? 'text-foreground-low hover:text-foreground-high' : 'bg-background-high font-semibold text-foreground-high shadow-xs'}`}
                             onClick={() => setToggleChat(false)}
                         >
-                            Request
+                            Requests
                             {totalRequests > 0 ? ` (${totalRequests})` : ''}
                         </button>
                     </div>
 
                     {toggleChat ? (
-                        <div className="flex flex-1 min-h-0 flex-col gap-3 overflow-y-auto">
+                        <div className="flex flex-1 min-h-0 flex-col gap-1 overflow-y-auto">
                             {conversationsQuery.isPending && (
-                                <div className="px-2">Loading ...</div>
+                                <div className="px-4 text-sm text-foreground-low">
+                                    Loading...
+                                </div>
                             )}
 
                             {conversationsQuery.isError && (
-                                <div className="px-2 text-sm text-red-500">
+                                <div className="px-4 text-sm text-red-500">
                                     {getApiErrorMessage(
                                         conversationsQuery.error,
                                     )}
@@ -164,7 +165,7 @@ function RouteComponent() {
                             {!conversationsQuery.isPending &&
                                 !conversationsQuery.isError &&
                                 acceptedPosts.length === 0 && (
-                                    <p className="px-2 text-sm text-foreground-low">
+                                    <p className="px-4 text-sm text-foreground-low">
                                         No conversations yet
                                     </p>
                                 )}
@@ -179,20 +180,20 @@ function RouteComponent() {
                                 ))}
                         </div>
                     ) : (
-                        <div className="flex flex-1 min-h-0 flex-col gap-4 overflow-y-auto px-2">
+                        <div className="flex flex-1 min-h-0 flex-col gap-4 overflow-y-auto px-3">
                             <div className="flex flex-col gap-2">
-                                <p className="text-xs font-semibold uppercase text-foreground-low">
+                                <p className="px-1 text-xs font-semibold uppercase tracking-wide text-foreground-low">
                                     Group Invitations
                                 </p>
 
                                 {groupInvitationsQuery.isPending && (
-                                    <p className="text-sm text-foreground-low">
+                                    <p className="px-1 text-sm text-foreground-low">
                                         Loading invitations...
                                     </p>
                                 )}
 
                                 {groupInvitationsQuery.isError && (
-                                    <p className="text-sm text-red-500">
+                                    <p className="px-1 text-sm text-red-500">
                                         {getApiErrorMessage(
                                             groupInvitationsQuery.error,
                                         )}
@@ -202,7 +203,7 @@ function RouteComponent() {
                                 {!groupInvitationsQuery.isPending &&
                                     !groupInvitationsQuery.isError &&
                                     groupInvitations.length === 0 && (
-                                        <p className="text-xs text-foreground-low">
+                                        <p className="px-1 text-xs text-foreground-low">
                                             No group invitations
                                         </p>
                                     )}
@@ -218,18 +219,18 @@ function RouteComponent() {
                             </div>
 
                             <div className="flex flex-col gap-2">
-                                <p className="text-xs font-semibold uppercase text-foreground-low">
+                                <p className="px-1 text-xs font-semibold uppercase tracking-wide text-foreground-low">
                                     Direct Requests
                                 </p>
 
                                 {conversationsQuery.isPending && (
-                                    <p className="text-sm text-foreground-low">
+                                    <p className="px-1 text-sm text-foreground-low">
                                         Loading requests...
                                     </p>
                                 )}
 
                                 {conversationsQuery.isError && (
-                                    <p className="text-sm text-red-500">
+                                    <p className="px-1 text-sm text-red-500">
                                         {getApiErrorMessage(
                                             conversationsQuery.error,
                                         )}
@@ -239,7 +240,7 @@ function RouteComponent() {
                                 {!conversationsQuery.isPending &&
                                     !conversationsQuery.isError &&
                                     pendingPosts.length === 0 && (
-                                        <p className="text-xs text-foreground-low">
+                                        <p className="px-1 text-xs text-foreground-low">
                                             No direct requests
                                         </p>
                                     )}
@@ -256,18 +257,20 @@ function RouteComponent() {
                         </div>
                     )}
                 </div>
-                <div className="flex shrink-0 gap-2 p-2">
+                <div className="flex shrink-0 gap-2 border-t border-background-low p-3">
                     <button
                         type="button"
                         onClick={() => setIsDirectModalOpen(true)}
+                        className="flex-1 rounded-xl bg-background-medium px-3 py-2 text-sm font-medium text-foreground-high hover:bg-background-low transition-colors"
                     >
-                        Start new conversation
+                        New Chat
                     </button>
                     <button
                         type="button"
                         onClick={() => setIsGroupModalOpen(true)}
+                        className="flex-1 rounded-xl bg-purple-600 px-3 py-2 text-sm font-medium text-white hover:bg-purple-700 transition-colors"
                     >
-                        Create Group Chat
+                        New Group
                     </button>
                 </div>
 
@@ -283,7 +286,7 @@ function RouteComponent() {
                     />
                 )}
             </div>
-            <div className="h-screen">
+            <div className="h-dvh">
                 <Outlet />
             </div>
         </div>

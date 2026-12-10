@@ -1,5 +1,6 @@
 ﻿import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { X } from 'lucide-react'
 import { getUsersQuery } from '#/queries/userQueries.tsx'
 import { useInviteGroupMember } from '#/queries/conversationQueries.tsx'
@@ -126,9 +127,14 @@ export function InviteGroupMemberModal(props: InviteGroupMemberModalProps) {
                                 className="flex items-center justify-between rounded-xl bg-background-medium p-3"
                             >
                                 <div>
-                                    <p className="font-medium">
+                                    <Link
+                                        to="/users/$userId"
+                                        params={{ userId: user.id }}
+                                        onClick={props.onClose}
+                                        className="font-medium hover:underline"
+                                    >
                                         {user.displayName}
-                                    </p>
+                                    </Link>
                                     {user.instruments.length > 0 && (
                                         <p className="text-xs text-foreground-low">
                                             {user.instruments

@@ -1,10 +1,11 @@
 ﻿import {
     createContext,
     type Dispatch,
+    type ReactNode,
     type SetStateAction,
     useEffect,
+    useState,
 } from 'react'
-import { useState } from 'react'
 import { axiosInstance } from '#/axiosInstance.tsx'
 export interface UserType {
     displayName: string | null
@@ -23,7 +24,7 @@ interface AuthContextType {
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
-export const AuthContextProvider = ({ children }) => {
+export const AuthContextProvider = ({ children }: { children: ReactNode }) => {
     const [isLoggedIn, setIsLoggedIn] = useState(false)
     const [isLoading, setIsLoading] = useState(true)
     const [user, setUser] = useState<UserType | null>(null)
@@ -40,7 +41,7 @@ export const AuthContextProvider = ({ children }) => {
                     isOnboarded: response.data.isOnboarded,
                 })
                 setIsLoggedIn(true)
-            } catch (error) {
+            } catch {
                 setUser(null)
                 setIsLoggedIn(false)
             } finally {

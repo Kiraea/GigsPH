@@ -1,4 +1,5 @@
-﻿import {
+﻿import { Link } from '@tanstack/react-router'
+import {
     type PostResponse,
     useRecordPostWatch,
     useUpdateLike,
@@ -42,7 +43,6 @@ export function PostCard({ post }: { post: PostResponse }) {
         }
         hasRecordedRef.current = true
         recordPostWatch.mutate(post.id)
-        console.log('Log PostId', post.id)
     }
 
     const handleMediaTimeUpdate = (e: SyntheticEvent<HTMLMediaElement>) => {
@@ -104,29 +104,46 @@ export function PostCard({ post }: { post: PostResponse }) {
     return (
         <article
             ref={cardRef}
-            className="flex flex-col rounded-2xl bg-background-medium shadow-sm"
+            className="flex flex-col rounded-2xl border border-background-low bg-background-medium"
         >
-            <div className="flex flex-col gap-5 p-5">
-                <header className="flex gap-2 items-center">
-                    <div>
-                        <div className="rounded-full h-13 w-13 bg-purple-300 flex items-center justify-center">
-                            {post.publisherName.slice(0, 1)}
-                        </div>
+            <div className="flex flex-col gap-4 p-5">
+                <header className="flex gap-3 items-center">
+                    <div className="rounded-full h-11 w-11 shrink-0 bg-purple-500/15 text-purple-700 dark:text-purple-300 font-bold flex items-center justify-center">
+                        {post.publisherName.slice(0, 1).toUpperCase()}
                     </div>
                     <div className="flex flex-col">
-                        <p className="font-semibold text-lg">
-                            {post.publisherName}
-                        </p>
-                        <time className="font-light text-foreground-low text-sm">
+                        {post.userId ? (
+                            <Link
+                                to="/users/$userId"
+                                params={{ userId: post.userId }}
+                                className="font-semibold text-base text-foreground-high hover:underline"
+                            >
+                                {post.publisherName}
+                            </Link>
+                        ) : post.bandId ? (
+                            <Link
+                                to="/bands/$bandId"
+                                params={{ bandId: post.bandId }}
+                                className="font-semibold text-base text-foreground-high hover:underline"
+                            >
+                                {post.publisherName}
+                            </Link>
+                        ) : (
+                            <p className="font-semibold text-base text-foreground-high">
+                                {post.publisherName}
+                            </p>
+                        )}
+                        <time className="text-foreground-low text-xs">
                             {ConvertDateTimeToReadable(post.createdAt)}
                         </time>
                     </div>
                 </header>
 
-                <div className="flex flex-col gap-2 ">
-                    <h2 className="font-bold text-3xl"> {post.title}</h2>
-                    <p className="text-foreground-medium">
-                        {' '}
+                <div className="flex flex-col gap-1.5">
+                    <h2 className="font-bold text-xl text-foreground-high">
+                        {post.title}
+                    </h2>
+                    <p className="text-sm text-foreground-medium">
                         {post.description}
                     </p>
                 </div>
@@ -135,20 +152,20 @@ export function PostCard({ post }: { post: PostResponse }) {
                         {post.media.length > 1 && (
                             <button
                                 type="button"
-                                className="absolute left-5 top-1/2"
+                                className="absolute left-4 top-1/2 -translate-y-1/2 disabled:opacity-40"
                                 disabled={mediaIndex === 0}
                                 onClick={() => {
                                     setMediaIndex(mediaIndex - 1)
                                     setSlideFrom('left')
                                 }}
                             >
-                                <div className="rounded-full overflow-hidden p-2 bg-fixed-white/80">
-                                    <ChevronLeft className="text-fixed-black"></ChevronLeft>
+                                <div className="rounded-full overflow-hidden p-2 bg-white/80">
+                                    <ChevronLeft className="text-black" />
                                 </div>
                             </button>
                         )}
 
-                        <div className="aspect-video flex-1 bg-fixed-black rounded-2xl overflow-hidden">
+                        <div className="aspect-video flex-1 bg-black rounded-2xl overflow-hidden">
                             <div
                                 key={media.id}
                                 className={`h-full w-full ${slideFrom == 'left' ? 'animate-[slide-from-right_180ms_ease-out] ' : 'animate-[slide-from-left_180ms_ease-out]'}`}
@@ -185,15 +202,15 @@ export function PostCard({ post }: { post: PostResponse }) {
                         {post.media.length > 1 && (
                             <button
                                 type="button"
-                                className="absolute top-1/2 right-5"
+                                className="absolute top-1/2 right-4 -translate-y-1/2 disabled:opacity-40"
                                 disabled={mediaIndex === post.media.length - 1}
                                 onClick={() => {
                                     setMediaIndex(mediaIndex + 1)
                                     setSlideFrom('right')
                                 }}
                             >
-                                <div className="rounded-full overflow-hidden p-2 bg-fixed-white/80">
-                                    <ChevronRight className="text-fixed-black" />
+                                <div className="rounded-full overflow-hidden p-2 bg-white/80">
+                                    <ChevronRight className="text-black" />
                                 </div>
                             </button>
                         )}
@@ -203,14 +220,13 @@ export function PostCard({ post }: { post: PostResponse }) {
                 {post.media.length > 1 && (
                     <div className="flex justify-center gap-2" role="status">
                         <span className="sr-only">
-                            {' '}
-                            {mediaIndex + 1} out of {post.media.length}{' '}
+                            {mediaIndex + 1} out of {post.media.length}
                         </span>
                         {post.media.map((attachment, index) => (
                             <span
                                 key={attachment.id}
                                 aria-hidden="true"
-                                className={`h-1.5 rounded-full transition-full duration-300 ${
+                                className={`h-1.5 rounded-full transition-all duration-300 ${
                                     index === mediaIndex
                                         ? 'w-5 bg-foreground-high'
                                         : 'w-1.5 bg-foreground-low/60'
@@ -221,16 +237,16 @@ export function PostCard({ post }: { post: PostResponse }) {
                 )}
 
                 {(post.genres.length > 0 || post.instruments.length > 0) && (
-                    <div className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-3 text-md">
+                    <div className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2.5">
                         {post.genres.length > 0 && (
                             <>
-                                <p className="text-foreground-low text-sm">
+                                <p className="text-foreground-low text-xs font-medium">
                                     Genres
                                 </p>
-                                <ul className="flex flex-wrap gap-2">
+                                <ul className="flex flex-wrap gap-1.5">
                                     {post.genres.map((genre) => (
                                         <li
-                                            className="rounded-2xl px-5 text-sm flex items-center justify-center bg-purple-200 text-purple-900"
+                                            className="rounded-full px-3 py-0.5 text-xs font-medium bg-purple-500/15 text-purple-700 dark:text-purple-300"
                                             key={genre.id}
                                         >
                                             {genre.name}
@@ -242,13 +258,13 @@ export function PostCard({ post }: { post: PostResponse }) {
 
                         {post.instruments.length > 0 && (
                             <>
-                                <p className="text-foreground-low text-sm">
+                                <p className="text-foreground-low text-xs font-medium">
                                     Instruments
                                 </p>
-                                <ul className="flex flex-wrap gap-2">
+                                <ul className="flex flex-wrap gap-1.5">
                                     {post.instruments.map((instrument) => (
                                         <li
-                                            className="rounded-2xl px-5 text-sm flex items-center justify-center bg-background-low text-foreground-low"
+                                            className="rounded-full px-3 py-0.5 text-xs font-medium bg-background-low text-foreground-medium"
                                             key={instrument.id}
                                         >
                                             {instrument.name}
@@ -261,30 +277,35 @@ export function PostCard({ post }: { post: PostResponse }) {
                 )}
             </div>
 
-            <footer className=" flex justify-between p-5">
-                <div className="flex items-center-safe justify-center gap-5 ">
+            <footer className="flex items-center justify-between border-t border-background-low px-5 py-3">
+                <div className="flex items-center gap-5 text-sm text-foreground-medium">
                     <button
                         type="button"
                         onClick={handleLike}
                         disabled={updateLike.isPending}
+                        className="inline-flex items-center gap-1.5 hover:text-foreground-high"
                     >
                         <Heart
                             className={
                                 post.isLiked
-                                    ? 'fill-purple-400 stroke-none'
-                                    : ''
+                                    ? 'fill-purple-500 stroke-purple-500'
+                                    : 'text-foreground-low'
                             }
-                            size={20}
+                            size={19}
                         />
+                        <span>{post.likedCount}</span>
                     </button>
 
-                    <div>{post.likedCount} </div>
-                    <button className="flex gap-2">
-                        <MessageCircle className="text-foreground-low" />5
+                    <button
+                        type="button"
+                        className="inline-flex items-center gap-1.5 text-foreground-low hover:text-foreground-high"
+                    >
+                        <MessageCircle size={19} />
+                        <span>5</span>
                     </button>
                 </div>
 
-                <ExternalLink className="text-foreground-low" />
+                <ExternalLink className="text-foreground-low" size={18} />
             </footer>
         </article>
     )

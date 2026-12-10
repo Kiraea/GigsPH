@@ -73,6 +73,7 @@ public class GetMyMusicListingApplicationsHandler
                 Status = mla.Status,
                 Note = mla.Note,
                 CreatedAt = mla.CreatedAt,
+                ListingCancelledAt= mla.MusicListingSlot.MusicListing.CancelledAt,
             })
             .ToListAsync();
 

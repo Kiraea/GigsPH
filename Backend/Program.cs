@@ -29,6 +29,7 @@ using PrjA.Features.Conversations.GroupConversation.UpdateGroup;
 using PrjA.Features.Conversations.GroupConversation.TransferGroupOwnership;
 using PrjA.Features.Bands.RespondToBandInvitation;
 using PrjA.Features.Bands.CreateBand;
+using PrjA.Features.Bands.GetBand;
 using PrjA.Features.Bands.GetMyBandInvitations;
 using PrjA.Features.Bands.GetMyBands;
 using PrjA.Features.Bands.GetPublicBands;
@@ -42,6 +43,7 @@ using PrjA.Features.Posts.CreatePost;
 using PrjA.Features.Posts.DeletePost;
 using PrjA.Features.Posts.UpdatePost;
 using PrjA.Features.Posts.GetPublicPosts;
+using PrjA.Features.Posts.GetPublisherPosts;
 using PrjA.Features.Posts.SetLikeStatusPost;
 using PrjA.Features.Posts.GetPost;
 using PrjA.Features.Posts.RecordPostWatch;
@@ -54,6 +56,8 @@ using PrjA.Features.MusicListings.GetMusicListingApplications;
 using PrjA.Features.MusicListings.GetMyMusicListingApplications;
 using PrjA.Features.MusicListings.AcceptMusicListingApplicant;
 using PrjA.Features.MusicListings.CancelMusicListingApplication;
+using PrjA.Features.MusicListings.CancelMusicListing;
+using PrjA.Features.MusicListings.DeleteMusicListing;
 using PrjA.Features.Uploads;
 using PrjA.Features.User.GetPublicProfile;
 using PrjA.Features.User.GetUsers;
@@ -188,6 +192,7 @@ builder.Services.AddScoped<GetUsersHandler>();
 builder.Services.AddScoped<EmailSender>();
 builder.Services.AddScoped<OnboardingHandler>();
 builder.Services.AddScoped<CreateBandEndpointHandler>();
+builder.Services.AddScoped<GetBandHandler>();
 builder.Services.AddScoped<GetMyBandsHandler>();
 builder.Services.AddScoped<GetMyBandInvitationsHandler>();
 builder.Services.AddScoped<GetPublicBandsHandler>();
@@ -199,6 +204,7 @@ builder.Services.AddScoped<CreatePostHandler>();
 builder.Services.AddScoped<DeletePostHandler>();
 builder.Services.AddScoped<UpdatePostHandler>();
 builder.Services.AddScoped<GetPublicPostsHandler>();
+builder.Services.AddScoped<GetPublisherPostsHandler>();
 builder.Services.AddScoped<SetLikeStatusPostHandler>();
 builder.Services.AddScoped<GetPostHandler>();
 builder.Services.AddScoped<RecordPostWatchHandler>();
@@ -226,6 +232,8 @@ builder.Services.AddScoped<GetMusicListingApplicationsHandler>();
 builder.Services.AddScoped<GetMyMusicListingApplicationsHandler>();
 builder.Services.AddScoped<AcceptMusicListingApplicantHandler>();
 builder.Services.AddScoped<CancelMusicListingApplicationHandler>();
+builder.Services.AddScoped<CancelMusicListingHandler>();
+builder.Services.AddScoped<DeleteMusicListingHandler>();
 
 
 
@@ -259,6 +267,52 @@ using (var scope = app.Services.CreateScope())
     await SeedDb.SeedGenresAsync(db);
     await SeedDb.SeedInstrumentsAsync(db);
     await SeedDb.SeedRolesAsync(roleManager);
+}
+
+var runSeedDummy = args.Contains("--seed-dummy", StringComparer.OrdinalIgnoreCase);
+var runDeleteDummy = args.Contains("--delete-dummy", StringComparer.OrdinalIgnoreCase);
+
+if (runSeedDummy || runDeleteDummy)
+{
+    if (!app.Environment.IsDevelopment())
+    {
+        Console.Error.WriteLine("Refusing to run dummy data commands outside the Development environment.");
+        Environment.ExitCode = 1;
+        return;
+    }
+
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<AppUser>>();
+
+    async Task<bool> TryRunDummyCommandAsync(string fullTypeName)
+    {
+        var runMethod = typeof(Program).Assembly.GetType(fullTypeName)?.GetMethod("RunAsync");
+        if (runMethod is null)
+        {
+            Console.Error.WriteLine($"'{fullTypeName}' is not available in this build.");
+            Environment.ExitCode = 1;
+            return false;
+        }
+
+        await (Task)runMethod.Invoke(null, [db, userManager])!;
+        return true;
+    }
+
+    if (runDeleteDummy)
+    {
+        if (!await TryRunDummyCommandAsync("PrjA.Infrastructure.DummyData.DeleteDummyData"))
+        {
+            return;
+        }
+    }
+
+    if (runSeedDummy)
+    {
+        await TryRunDummyCommandAsync("PrjA.Infrastructure.DummyData.SeedDummyData");
+    }
+
+    return;
 }
 
 app.UseExceptionHandler();

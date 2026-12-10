@@ -36,7 +36,7 @@ public class CreateMusicListingHandler
         // do this after done witha
         
         var timeNow = DateTime.UtcNow;
-        var isExceedLimit = await _dbContext.MusicListings.CountAsync(ml => ml.UserId == userId && timeNow < ml.ExpiresAt);
+        var isExceedLimit = await _dbContext.MusicListings.CountAsync(ml => ml.UserId == userId && timeNow < ml.ExpiresAt && ml.CancelledAt == null);
         if (isExceedLimit >= limit)
         {
             

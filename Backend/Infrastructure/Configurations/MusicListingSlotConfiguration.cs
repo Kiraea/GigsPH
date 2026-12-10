@@ -13,5 +13,8 @@ public class MusicListingSlotConfiguration : IEntityTypeConfiguration<MusicListi
         
         
         
+        
+        
+        
     }
 }

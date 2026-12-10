@@ -32,12 +32,12 @@ export function ConvertDateTimeToReadableSummary(dateInput: string): string {
 
     const currentDate = new Date()
 
-    const timeDifference = currentDate.getTime() - currentDate.getTime()
+    const timeDifference = Math.abs(currentDate.getTime() - newDate.getTime())
 
-    const oneDayMiliseconds = 1000 * 60 * 60 * 24
+    const oneDayMilliseconds = 1000 * 60 * 60 * 24
 
-    // this means that its less than 1 day so we use hour:min
-    if (timeDifference - oneDayMiliseconds < 0) {
+    // Less than 1 day away -> show time (e.g. 3:00 PM)
+    if (timeDifference < oneDayMilliseconds) {
         return newDate.toLocaleTimeString('en-US', {
             hour: 'numeric',
             minute: 'numeric',
@@ -48,4 +48,32 @@ export function ConvertDateTimeToReadableSummary(dateInput: string): string {
             month: 'short',
         })
     }
+}
+
+export function formatDateTime(dateInput: string): string {
+    const date = new Date(dateInput)
+
+    if (Number.isNaN(date.getTime())) {
+        return 'Date unavailable'
+    }
+
+    return date.toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+    })
+}
+
+export function formatShortDate(dateInput: string): string {
+    const date = new Date(dateInput)
+
+    if (Number.isNaN(date.getTime())) {
+        return 'TBD'
+    }
+
+    return date.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+    })
 }

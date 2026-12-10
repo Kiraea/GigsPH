@@ -606,6 +606,9 @@ namespace PrjA.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("City")
                         .IsRequired()
                         .HasColumnType("text");
@@ -678,7 +681,13 @@ namespace PrjA.Migrations
 
                     b.HasIndex("ApplicantUserId");
 
-                    b.HasIndex("MusicListingSlotId");
+                    b.HasIndex(new[] { "MusicListingSlotId" }, "IX_MusicListingApplications_SlotId_Accepted")
+                        .IsUnique()
+                        .HasFilter("\"Status\" = 1");
+
+                    b.HasIndex(new[] { "MusicListingSlotId", "ApplicantUserId" }, "IX_MusicListingApplications_SlotId_Pending")
+                        .IsUnique()
+                        .HasFilter("\"Status\" IN (0, 1)");
 
                     b.ToTable("MusicListingApplications");
                 });
@@ -753,7 +762,7 @@ namespace PrjA.Migrations
                     b.ToTable("Posts");
                 });
 
-            modelBuilder.Entity("PrjA.Domain.Entities.PostLikes", b =>
+            modelBuilder.Entity("PrjA.Domain.Entities.PostLike", b =>
                 {
                     b.Property<Guid>("PostId")
                         .HasColumnType("uuid");
@@ -1204,7 +1213,7 @@ namespace PrjA.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("PrjA.Domain.Entities.PostLikes", b =>
+            modelBuilder.Entity("PrjA.Domain.Entities.PostLike", b =>
                 {
                     b.HasOne("PrjA.Domain.Entities.Post", "Post")
                         .WithMany("Likes")

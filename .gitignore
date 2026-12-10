@@ -19,6 +19,7 @@ appsettings.Custom.json
 
 /Notes
 /AGENTS.md
+/Backend/Infrastructure/DummyData/
 *.log
 TestResults/
 

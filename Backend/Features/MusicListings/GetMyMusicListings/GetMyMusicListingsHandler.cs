@@ -54,6 +54,8 @@ public class GetMyMusicListingsHandler
                 EndsAt = ml.EndsAt,
                 ExpiresAt = ml.ExpiresAt,
                 CreatedAt = ml.CreatedAt,
+                CancelledAt = ml.CancelledAt,
+                HasApplications = ml.Slots.Any(mls => mls.Applications.Count != 0),
                 PendingApplicationCount = ml.Slots
                     .SelectMany(s => s.Applications)
                     .Count(a => a.Status == MusicListingApplicationStatus.Pending),

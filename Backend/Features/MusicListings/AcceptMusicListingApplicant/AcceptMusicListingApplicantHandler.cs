@@ -58,6 +58,18 @@ public class AcceptMusicListingApplicantHandler
             });
         }
         
+        if (musicListing.CancelledAt != null)
+        {
+            
+            return Result<AcceptMusicListingApplicantResponse>.Failure(new Error
+            {
+                Code = "MusicListing.Cancelled",
+                Message = "Music listing is cancelled, cannot apply",
+                Type = ErrorType.BadRequest,
+            });
+        }
+
+        
         var application = await _dbContext.MusicListingApplications.FirstOrDefaultAsync(mla => mla.MusicListingSlot != null
             && mla.MusicListingSlot.MusicListingId == musicListingId
             && mla.Id == applicationId);

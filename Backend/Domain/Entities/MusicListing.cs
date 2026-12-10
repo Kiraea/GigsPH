@@ -12,6 +12,7 @@ public class MusicListing : ITimestamp
     public DateTime StartsAt { get; init; }
     public DateTime EndsAt { get; init; }
     public DateTime ExpiresAt { get; set; }
+    public DateTime? CancelledAt { get; set; }
 
     public ICollection<MusicListingSlot> Slots { get; set; } = [];
     public DateTime UpdatedAt { get; set; }

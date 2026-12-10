@@ -44,6 +44,18 @@ public class ApplyToMusicListingSlotHandler
                 Type = ErrorType.NotFound,
             });
         }
+
+        if (musicListingSlot.MusicListing.CancelledAt != null)
+        {
+            
+            return Result<ApplyToMusicListingSlotResponse>.Failure(new Error
+            {
+                Code = "MusicListing.Cancelled",
+                Message = "Music listing is cancelled, cannot apply",
+                Type = ErrorType.BadRequest,
+            });
+        }
+        
         
         
         

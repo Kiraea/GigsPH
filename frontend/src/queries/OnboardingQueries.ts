@@ -1,6 +1,5 @@
 ﻿import { queryOptions, useMutation } from '@tanstack/react-query'
 import { axiosInstance } from '#/axiosInstance.tsx'
-import { useQuery } from '@tanstack/react-query'
 
 export type GenresOptions = {
     id: string

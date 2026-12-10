@@ -37,6 +37,13 @@ export type GetPublicPostsResponse = {
     cursor: string | null
 }
 
+export type GetPublisherPostsResponse = {
+    posts: PostResponse[]
+    page: number
+    pageSize: number
+    hasMore: boolean
+}
+
 export type CreatePostRequest = {
     title: string
     description: string
@@ -107,10 +114,10 @@ export const useUpdateLike = () => {
         mutationFn: updateLike,
         onSuccess: (data) => {
             // hover in data in useinfinitequery
-            queryClient.setQueriesData<InfiniteData<GetPublicPostsResponse>>(
+            queryClient.setQueriesData<InfiniteData<{ posts: PostResponse[] }>>(
                 { queryKey: ['posts'] },
                 (oldData) => {
-                    if (!oldData) return oldData
+                    if (!oldData || !Array.isArray(oldData.pages)) return oldData
 
                     return {
                         ...oldData,
@@ -147,7 +154,7 @@ export const useCreatePost = () => {
     const queryClient = useQueryClient()
     return useMutation({
         mutationFn: createPost,
-        onSuccess: async (data) => {
+        onSuccess: async () => {
             await queryClient.invalidateQueries({ queryKey: ['posts'] })
         },
     })
@@ -183,5 +190,45 @@ export const getPublicPostQuery = (viewerId?: string) => {
             }
             return failureCount < 1
         },
+    })
+}
+
+export const getUserPostsQuery = (userId: string, viewerId?: string) => {
+    return infiniteQueryOptions({
+        queryKey: ['posts', 'user', userId, viewerId || 'anonymous'],
+        initialPageParam: 1,
+        queryFn: async ({ pageParam }) => {
+            const response =
+                await axiosInstance.get<GetPublisherPostsResponse>(
+                    `/users/${userId}/posts`,
+                    {
+                        params: { page: pageParam, pageSize: 10 },
+                    },
+                )
+            return response.data
+        },
+        getNextPageParam: (lastPage) =>
+            lastPage.hasMore ? lastPage.page + 1 : undefined,
+        enabled: Boolean(userId),
+    })
+}
+
+export const getBandPostsQuery = (bandId: string, viewerId?: string) => {
+    return infiniteQueryOptions({
+        queryKey: ['posts', 'band', bandId, viewerId || 'anonymous'],
+        initialPageParam: 1,
+        queryFn: async ({ pageParam }) => {
+            const response =
+                await axiosInstance.get<GetPublisherPostsResponse>(
+                    `/bands/${bandId}/posts`,
+                    {
+                        params: { page: pageParam, pageSize: 10 },
+                    },
+                )
+            return response.data
+        },
+        getNextPageParam: (lastPage) =>
+            lastPage.hasMore ? lastPage.page + 1 : undefined,
+        enabled: Boolean(bandId),
     })
 }

@@ -33,7 +33,7 @@ export function Modal(props: ModalProps) {
             }}
         >
             <div
-                className={`relative flex w-full flex-col gap-4 rounded-2xl p-6 text-foreground-high shadow-lg ${props.className ?? 'max-w-md bg-background-high'}`}
+                className={`relative flex max-h-[90vh] w-full flex-col gap-4 overflow-y-auto rounded-2xl border border-background-low p-6 text-foreground-high shadow-lg ${props.className ?? 'max-w-md bg-background-high'}`}
                 onClick={(e) => e.stopPropagation()}
             >
                 {props.children}

@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import type { KeyboardEvent } from 'react'
 import { useContext, useEffect, useRef, useState } from 'react'
 import {
@@ -100,63 +100,64 @@ function RouteComponent() {
     }
 
     return (
-        <div className="h-full flex">
-            <div className="flex-1 flex flex-col gap-5 min-w-0">
-                <div className="flex justify-between border-b border-foreground-low">
-                    <div className="flex flex-col p-5">
+        <div className="h-full flex bg-background-high">
+            <div className="flex-1 flex flex-col min-w-0">
+                <div className="flex justify-between items-center border-b border-background-low px-5 py-4">
+                    <div className="flex flex-col">
                         {conversationQueries.isPending && (
-                            <div>Loading ...</div>
+                            <div className="text-sm text-foreground-low">
+                                Loading...
+                            </div>
                         )}
 
                         {conversationQueries.isError && (
-                            <div>
+                            <div className="text-sm text-red-500">
                                 {getApiErrorMessage(conversationQueries.error)}
                             </div>
                         )}
                         {!conversationQueries.isPending &&
                             !conversationQueries.isError &&
-                            !conversation && <div>No Conversation Found</div>}
+                            !conversation && (
+                                <div className="text-sm text-foreground-low">
+                                    No Conversation Found
+                                </div>
+                            )}
 
                         {!conversationQueries.isPending &&
                             !conversationQueries.isError &&
                             conversation && (
                                 <>
-                                    <label className="font-bold text-2xl">
-                                        {conversation?.conversationName}
-                                    </label>
-                                    <div className="flex gap-2">
+                                    <h2 className="font-bold text-xl text-foreground-high">
+                                        {conversation.conversationName}
+                                    </h2>
+                                    <div className="flex gap-1.5 text-xs text-foreground-low">
                                         {isGroup && groupDetails && (
                                             <>
                                                 <p>
-                                                    {members.length}
-                                                    Members
+                                                    {members.length} Members
                                                 </p>
-                                                <p>*</p>
+                                                <p>·</p>
                                             </>
                                         )}
-                                        {conversation && (
-                                            <p className="first-letter:uppercase">
-                                                {conversation.conversationType}{' '}
-                                                Chat
-                                            </p>
-                                        )}
+                                        <p className="first-letter:uppercase">
+                                            {conversation.conversationType} Chat
+                                        </p>
                                     </div>
                                 </>
                             )}
                     </div>
                     {isGroup && groupDetails && (
-                        <div className="flex">
-                            <button
-                                className="p-2"
-                                onClick={() => setOpenConvoTab(!openConvoTab)}
-                            >
-                                Toggle
-                            </button>
-                        </div>
+                        <button
+                            type="button"
+                            className="rounded-xl bg-background-medium px-3 py-1.5 text-sm font-medium text-foreground-high hover:bg-background-low transition-colors"
+                            onClick={() => setOpenConvoTab(!openConvoTab)}
+                        >
+                            {openConvoTab ? 'Hide Info' : 'Group Info'}
+                        </button>
                     )}
                 </div>
 
-                <div className="overflow-y-auto gap-3 flex-1 flex-col min-h-0 flex border-t-0 border-foreground-low p-4">
+                <div className="overflow-y-auto gap-3 flex-1 flex-col min-h-0 flex p-5">
                     {isPending && (
                         <p className="text-sm text-foreground-low">
                             Loading messages...
@@ -173,7 +174,7 @@ function RouteComponent() {
                             type="button"
                             disabled={isFetchingNextPage}
                             onClick={() => fetchNextPage()}
-                            className="self-center text-sm text-foreground-low hover:underline disabled:opacity-50"
+                            className="self-center text-xs font-medium text-foreground-low hover:underline disabled:opacity-50"
                         >
                             {isFetchingNextPage
                                 ? 'Loading older messages...'
@@ -185,39 +186,56 @@ function RouteComponent() {
                             No messages yet
                         </p>
                     )}
-                    {messages.map((message) => (
-                        <div
-                            key={message.id}
-                            className={`flex bg-background-medium gap-2 p-2 rounded-2xl items-center max-w-[70%]  ${message.senderUserId === auth?.user?.id ? 'self-end flex-row-reverse' : 'self-start'}`}
-                        >
-                            <div className="flex shrink-0  bg-background-low rounded-full items-center justify-center h-10 w-10 ">
-                                {message.senderDisplayName.substring(0, 1)}
+                    {messages.map((message) => {
+                        const isMine = message.senderUserId === auth?.user?.id
+                        return (
+                            <div
+                                key={message.id}
+                                className={`flex gap-2.5 px-3 py-2 rounded-2xl items-start max-w-[70%] ${
+                                    isMine
+                                        ? 'self-end flex-row-reverse bg-purple-500/15'
+                                        : 'self-start bg-background-medium'
+                                }`}
+                            >
+                                <div className="flex shrink-0 bg-background-low text-xs font-semibold text-foreground-high rounded-full items-center justify-center h-8 w-8 mt-0.5">
+                                    {message.senderDisplayName
+                                        .substring(0, 1)
+                                        .toUpperCase()}
+                                </div>
+                                <div className="flex-col flex min-w-0">
+                                    <Link
+                                        to="/users/$userId"
+                                        params={{
+                                            userId: message.senderUserId,
+                                        }}
+                                        className="text-xs font-semibold text-foreground-medium hover:underline"
+                                    >
+                                        {message.senderDisplayName}
+                                    </Link>
+                                    <p className="text-sm text-foreground-high wrap-break-word whitespace-pre-wrap">
+                                        {message.text}
+                                    </p>
+                                </div>
                             </div>
-                            <div className="flex-col flex min-w-0">
-                                <p>{message.senderDisplayName}</p>
-                                <p className="wrap-break-word whitespace-pre-wrap">
-                                    {message.text}
-                                </p>
-                            </div>
-                        </div>
-                    ))}
+                        )
+                    })}
                     <div ref={bottomRef} />
                 </div>
-                <div className="shrink-0">
+                <div className="shrink-0 border-t border-background-low p-3">
                     {conversation?.canAcceptRequest ? (
                         <div className="flex w-full items-center justify-center">
                             <button
                                 type="button"
-                                className="rounded-2xl p-3 bg-background-low"
+                                className="rounded-xl px-4 py-2 text-sm font-medium bg-purple-600 text-white hover:bg-purple-700 transition-colors"
                                 onClick={handleRespondToDirectRequest}
                             >
-                                accept{' '}
+                                Accept Request
                             </button>
                         </div>
                     ) : (
                         <>
                             {sendMessage.isError && (
-                                <p className="text-sm text-red-500">
+                                <p className="text-sm text-red-500 mb-2">
                                     {getApiErrorMessage(sendMessage.error)}
                                 </p>
                             )}
@@ -230,7 +248,7 @@ function RouteComponent() {
                                     e.currentTarget.style.height = `${e.currentTarget.scrollHeight}px`
                                 }}
                                 placeholder="Type a message..."
-                                className="flex-1 w-full resize-none max-h-36 overflow-y-auto rounded-2xl bg-background-low px-4 py-2"
+                                className="flex-1 w-full resize-none max-h-36 overflow-y-auto rounded-xl border border-background-low bg-background-medium px-4 py-2.5 text-sm text-foreground-high placeholder:text-foreground-low focus:border-purple-500 focus:outline-none"
                                 onKeyDown={handleSendMessage}
                             ></textarea>
                         </>

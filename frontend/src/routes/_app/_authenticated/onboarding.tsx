@@ -1,19 +1,11 @@
-import {
-    createFileRoute,
-    ErrorComponent,
-    useNavigate,
-} from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useContext, useEffect, useState } from 'react'
-import { axiosInstance } from '#/axiosInstance.tsx'
-import { QueryClient, useQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import axios from 'axios'
 import {
-    type GenresOptions,
     getGenresOptionsQuery,
     getInstrumentOptionsQuery,
-    type InstrumentOptions,
     type OnboardingRequest,
-    type OnboardingResponse,
     useOnboarding,
 } from '#/queries/OnboardingQueries.ts'
 import { AuthContext } from '#/contexts/authContext.tsx'
@@ -142,20 +134,6 @@ function OnboardingPage() {
         platform: Platform,
         url: string,
     ) => {
-        /*
-        setProfile((prev) => {
-            
-            const updated = [...prev.socialLinks]
-            
-            updated[rowIndex] = {platform: platform, url:url}
-            
-            return {
-                ...prev,
-                socialLinks: updated,
-            }
-        })
-        
-         */
         setProfile((prev) => ({
             ...prev,
             socialLinks: prev.socialLinks.map((sl, index) =>
@@ -251,7 +229,6 @@ function OnboardingPage() {
                 const response = await axios.get<StateSearchResponse>(
                     `https://api.geoapify.com/v1/geocode/autocomplete?${parameters}`,
                 )
-                console.log(response.data.results)
                 const availableStates = (response.data.results ?? []).filter(
                     (row): row is ProvinceStateOption =>
                         typeof row.state === 'string' &&
@@ -262,21 +239,11 @@ function OnboardingPage() {
                         typeof row.lon === 'number',
                 )
 
-                /*
-                
-                              const availableStates = (response.data.results ?? [])
-                    .map((row) => row.state)
-                    .filter(
-                        (name): name is string =>
-                            typeof name === 'string' && name.length > 0,
-                    )
-                 */
                 if (!ignoreResult) {
                     setProvinceStateOptions(availableStates)
                 }
-                // ... new Set(availableStates) to remove dups
             } catch (e) {
-                console.log(e)
+                console.error(e)
             }
         }, 400)
 
@@ -318,7 +285,6 @@ function OnboardingPage() {
                 const response = await axios.get<CityResponse>(
                     `https://api.geoapify.com/v1/geocode/autocomplete?${parameters}`,
                 )
-                console.log(response.data.results)
 
                 const seen = new Set<string>()
 
@@ -340,9 +306,8 @@ function OnboardingPage() {
                 if (!ignoreResult) {
                     setCityOptions(uniqueCities)
                 }
-                // ... new Set(availableStates) to remove dups
             } catch (e) {
-                console.log(e)
+                console.error(e)
             }
         }, 400)
 
@@ -372,19 +337,23 @@ function OnboardingPage() {
     return (
         <div className="flex items-center justify-center min-h-screen">
             <div className="flex flex-col w-1/2 gap-2 ">
-                <div className="flex gap-2 border-foreground-high p-5 border-2">
+                <div className="flex gap-2 border-foreground-high p-5 border-2 rounded-2xl">
                     {step.map((stepName, index) => (
                         <button
                             key={stepName}
                             type="button"
-                            className="flex-1 rounded border p-3"
+                            className={`flex-1 rounded-xl border p-3 ${
+                                currentStep === index
+                                    ? 'bg-purple-200 font-semibold'
+                                    : ''
+                            }`}
                             onClick={() => setCurrentStep(index)}
                         >
                             {stepName}
                         </button>
                     ))}
                 </div>
-                <div className="flex flex-col border-2 border-foreground-high min-h-96 p-6">
+                <div className="flex flex-col gap-2 border-2 border-foreground-high rounded-2xl min-h-96 p-6">
                     {currentStep === 0 && (
                         <>
                             <label>Firstname</label>
@@ -506,7 +475,7 @@ function OnboardingPage() {
 
                             {profile.socialLinks.map((socialLink, index) => {
                                 return (
-                                    <div className="flex" key={index}>
+                                    <div className="flex gap-2" key={index}>
                                         <select
                                             value={socialLink.platform}
                                             onChange={(e) =>
@@ -522,13 +491,13 @@ function OnboardingPage() {
                                                     key={platform}
                                                     value={platform}
                                                 >
-                                                    {' '}
                                                     {platform}
                                                 </option>
                                             ))}
                                         </select>
                                         <input
                                             type="text"
+                                            className="flex-1"
                                             value={socialLink.url}
                                             onChange={(e) =>
                                                 changeSocialLink(
@@ -542,51 +511,59 @@ function OnboardingPage() {
                                 )
                             })}
 
-                            <button
-                                onClick={() => {
-                                    // max 4
-                                    if (profile.socialLinks.length > 3) {
-                                        return
-                                    }
-                                    setProfile((prev) => ({
-                                        ...prev,
-                                        socialLinks: [
-                                            ...prev.socialLinks,
-                                            { platform: 'Facebook', url: '' },
-                                        ],
-                                    }))
-                                }}
-                            >
-                                {' '}
-                                +{' '}
-                            </button>
+                            <div className="flex gap-2">
+                                <button
+                                    type="button"
+                                    className="rounded-lg border px-3 py-1"
+                                    onClick={() => {
+                                        // max 4
+                                        if (profile.socialLinks.length > 3) {
+                                            return
+                                        }
+                                        setProfile((prev) => ({
+                                            ...prev,
+                                            socialLinks: [
+                                                ...prev.socialLinks,
+                                                {
+                                                    platform: 'Facebook',
+                                                    url: '',
+                                                },
+                                            ],
+                                        }))
+                                    }}
+                                >
+                                    +
+                                </button>
 
-                            <button
-                                onClick={() => {
-                                    // they dont need a social link
-                                    if (profile.socialLinks.length === 0) {
-                                        return
-                                    }
-                                    setProfile((prev) => ({
-                                        ...prev,
-                                        socialLinks: prev.socialLinks.slice(
-                                            0,
-                                            prev.socialLinks.length - 1,
-                                        ),
-                                    }))
-                                }}
-                            >
-                                -
-                            </button>
+                                <button
+                                    type="button"
+                                    className="rounded-lg border px-3 py-1"
+                                    onClick={() => {
+                                        // they dont need a social link
+                                        if (profile.socialLinks.length === 0) {
+                                            return
+                                        }
+                                        setProfile((prev) => ({
+                                            ...prev,
+                                            socialLinks: prev.socialLinks.slice(
+                                                0,
+                                                prev.socialLinks.length - 1,
+                                            ),
+                                        }))
+                                    }}
+                                >
+                                    -
+                                </button>
+                            </div>
                         </>
                     )}
                     {currentStep === 1 && (
                         <>
                             {genres.map((genreId, index) => (
                                 <div key={index} className="flex flex-col">
-                                    <label> Genre {index}</label>
+                                    <label>Genre {index + 1}</label>
                                     <select
-                                        id={`genre-${genreId}`}
+                                        id={`genre-${index}`}
                                         value={genreId}
                                         onChange={(e) => {
                                             changeGenre(index, e.target.value)
@@ -606,29 +583,29 @@ function OnboardingPage() {
                                     </select>
                                 </div>
                             ))}
-                            <div className="flex  gap-2 justify-end w-full">
+                            <div className="flex gap-2 justify-end w-full">
                                 <button
-                                    onClick={(e) => {
-                                        e.preventDefault()
+                                    type="button"
+                                    onClick={() => {
                                         if (genres.length < 5) {
                                             setGenres((prev) => [...prev, ''])
                                         }
                                     }}
-                                    className="bg-green-300 "
+                                    className="bg-green-300 px-3 py-1 rounded-lg"
                                 >
                                     Add Genre +
                                 </button>
 
                                 <button
-                                    onClick={(e) => {
-                                        e.preventDefault()
+                                    type="button"
+                                    onClick={() => {
                                         if (genres.length > 1) {
                                             setGenres((prev) =>
                                                 prev.slice(0, -1),
                                             )
                                         }
                                     }}
-                                    className="bg-green-300 "
+                                    className="bg-green-300 px-3 py-1 rounded-lg"
                                 >
                                     Remove -
                                 </button>
@@ -642,8 +619,8 @@ function OnboardingPage() {
 
                             {instruments.map((instrument, index) => (
                                 <div key={`instrument-${index}`}>
-                                    <label>Instrument {index}</label>
-                                    <div className="flex gap-2">
+                                    <label>Instrument {index + 1}</label>
+                                    <div className="flex gap-2 items-center">
                                         <select
                                             value={instrument.id}
                                             onChange={(e) =>
@@ -669,25 +646,28 @@ function OnboardingPage() {
                                                 ),
                                             )}
                                         </select>
-                                        <input
-                                            type="checkbox"
-                                            checked={instrument.isMain}
-                                            onChange={(e) =>
-                                                changeInstrument(
-                                                    index,
-                                                    instrument.id,
-                                                    e.target.checked,
-                                                )
-                                            }
-                                        />
+                                        <label className="flex items-center gap-1 text-sm">
+                                            <input
+                                                type="checkbox"
+                                                checked={instrument.isMain}
+                                                onChange={(e) =>
+                                                    changeInstrument(
+                                                        index,
+                                                        instrument.id,
+                                                        e.target.checked,
+                                                    )
+                                                }
+                                            />
+                                            Main
+                                        </label>
                                     </div>
                                 </div>
                             ))}
 
                             <div className="flex gap-2 justify-end w-full">
                                 <button
-                                    onClick={(e) => {
-                                        e.preventDefault()
+                                    type="button"
+                                    onClick={() => {
                                         if (instruments.length < 4) {
                                             setInstruments((prev) => [
                                                 ...prev,
@@ -698,23 +678,23 @@ function OnboardingPage() {
                                             ])
                                         }
                                     }}
-                                    className="bg-green-300"
+                                    className="bg-green-300 px-3 py-1 rounded-lg"
                                 >
                                     Add Instrument +
                                 </button>
 
                                 <button
-                                    onClick={(e) => {
-                                        e.preventDefault()
+                                    type="button"
+                                    onClick={() => {
                                         if (instruments.length > 1) {
                                             setInstruments((prev) =>
                                                 prev.slice(0, -1),
                                             )
                                         }
                                     }}
-                                    className="bg-green-300"
+                                    className="bg-green-300 px-3 py-1 rounded-lg"
                                 >
-                                    Remove +
+                                    Remove -
                                 </button>
                             </div>
                         </>
@@ -821,16 +801,19 @@ function OnboardingPage() {
                                 </dd>
                             </dl>
                             {onboarding.isError && (
-                                <p className="text-red-600">
+                                <p className="text-red-500 text-sm">
                                     {getApiErrorMessage(onboarding.error)}
                                 </p>
                             )}
                             <button
-                                type="submit"
+                                type="button"
                                 onClick={handleSubmit}
                                 disabled={onboarding.isPending}
+                                className="self-end bg-purple-400 px-4 py-2 rounded-xl text-foreground-high disabled:opacity-50"
                             >
-                                {onboarding.isPending ? 'Submitting' : 'Submit'}
+                                {onboarding.isPending
+                                    ? 'Submitting...'
+                                    : 'Submit'}
                             </button>
                         </section>
                     )}

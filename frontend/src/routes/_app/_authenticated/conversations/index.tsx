@@ -7,9 +7,9 @@ export const Route = createFileRoute('/_app/_authenticated/conversations/')({
 function RouteComponent() {
     return (
         <div className="flex items-center justify-center h-full">
-            <label className="text-7xl font-bold">
+            <p className="text-xl font-semibold text-foreground-low">
                 No Conversation Selected
-            </label>
+            </p>
         </div>
     )
 }

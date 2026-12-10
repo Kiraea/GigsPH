@@ -19,7 +19,7 @@ public class GetMusicListingHandler
     public async Task<Result<MusicListingDto>> HandleAsync(Guid musicListingId)
     {
 
-        var musicListingsWithSlots = await _dbContext.MusicListings.Where(ml => ml.Id == musicListingId)
+        var musicListingsWithSlots = await _dbContext.MusicListings.Where(ml => ml.Id == musicListingId && ml.CancelledAt == null)
             .Select(ml => new MusicListingDto()
             {
                 Id = ml.Id,

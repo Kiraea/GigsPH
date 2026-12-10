@@ -1,5 +1,6 @@
 ﻿import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { X } from 'lucide-react'
 import { getUsersQuery } from '#/queries/userQueries.tsx'
 import { useSendInvitation } from '#/queries/bandQueries.tsx'
@@ -71,7 +72,7 @@ export function UserModal(props: UserModalProps) {
                     onClick={props.onClose}
                     aria-label="Close"
                 >
-                    <X />
+                    <X className="h-5 w-5" />
                 </button>
             </div>
 
@@ -80,7 +81,7 @@ export function UserModal(props: UserModalProps) {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search musicians by name..."
-                className="w-full px-3 py-2"
+                className="w-full rounded-xl border border-foreground-low/30 px-3 py-2"
             />
 
             {sendInvitation.isError && (
@@ -90,17 +91,23 @@ export function UserModal(props: UserModalProps) {
             )}
 
             <div className="flex max-h-72 flex-col gap-2 overflow-y-auto">
-                {usersResponse.isPending && <div>Loading ....</div>}
+                {usersResponse.isPending && (
+                    <p className="text-sm text-foreground-low">Loading...</p>
+                )}
 
                 {usersResponse.isError && (
-                    <div className="text-sm text-red-500">
+                    <p className="text-sm text-red-500">
                         {getApiErrorMessage(usersResponse.error)}
-                    </div>
+                    </p>
                 )}
 
                 {!usersResponse.isPending &&
                     !usersResponse.isError &&
-                    users.length === 0 && <div>No Users Found</div>}
+                    users.length === 0 && (
+                        <p className="text-sm text-foreground-low">
+                            No users found
+                        </p>
+                    )}
 
                 {users.map((user) => {
                     const isMember = props.memberIds.includes(user.id)
@@ -118,9 +125,14 @@ export function UserModal(props: UserModalProps) {
                             className="flex items-center justify-between rounded-xl bg-background-medium p-3"
                         >
                             <div>
-                                <p className="font-medium">
+                                <Link
+                                    to="/users/$userId"
+                                    params={{ userId: user.id }}
+                                    onClick={props.onClose}
+                                    className="font-medium hover:underline"
+                                >
                                     {user.displayName}
-                                </p>
+                                </Link>
                                 {user.instruments.length > 0 && (
                                     <p className="text-xs text-foreground-low">
                                         {user.instruments
